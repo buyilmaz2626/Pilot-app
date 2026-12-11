@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pilot App</title>
+<meta name="claude:search" content="Kişisel pilot maaş uygulaması: rosterdan aylık ve yıllık brüt maaşı hesaplar, aynı rosterı diğer havayollarının ücret tablolarıyla kıyaslar ve kaptan maaşını gösterir. Koyu temalı, telefona göre bir uygulama; Özet, Kıyas, Maaşım, Roster ve Ayarlar ekranları var. Bordro ve roster verisi elle de girilebilir.">
+<meta name="theme-color" content="#101317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pilot App">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#101317;color-scheme:dark}
+*{-webkit-tap-highlight-color:transparent}
+input{font-size:16px}
+button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<template id="tpl">
+<div style="width: 100%; max-width: 560px; margin: 0 auto; min-height: 100dvh; box-sizing: border-box; background: #101317; color: #EEF1F5; font-family: Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; display: flex; flex-direction: column">
+
+  <!-- İLK KURULUM -->
+  <sc-if value="{{isPick}}" hint-placeholder-val="{{ false }}">
+    <div style="min-height: 844px; box-sizing: border-box; padding: 72px 24px 40px; display: flex; flex-direction: column; gap: 12px">
+      <div style="width: 56px; height: 56px; border-radius: 18px; background: #20252D; display: flex; align-items: center; justify-content: center; color: #7C9CFF; margin-bottom: 8px">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5 21 6l-3.5 12.5-5-3.5-3 4v-6L21 6"></path></svg>
+      </div>
+      <h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.15">Hangi şirkette uçuyorsun?</h1>
+      <p style="margin: 0 0 16px; font-size: 16px; line-height: 1.5; color: #9AA4B2">Bir kez seç, hep onunla açılsın. İstediğinde Ayarlar’dan değiştirirsin.</p>
+      <sc-for list="{{pickList}}" as="pk" hint-placeholder-count="5">
+        <button onClick="{{pk.pick}}" style="min-height: 64px; background: #191D23; border: none; border-radius: 18px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 0 18px; text-align: left">
+          <span style="{{pk.dot}}"></span>
+          <span style="flex: 1; font-size: 17px; font-weight: 600">{{pk.name}}</span>
+          <span style="font-size: 13px; color: #9AA4B2">{{pk.cur}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isApp}}" hint-placeholder-val="{{ true }}">
+    <div style="min-height: 844px; display: flex; flex-direction: column">
+      <header style="padding: max(24px, env(safe-area-inset-top)) 20px 4px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+        <div style="min-width: 0">
+          <div style="font-size: 14px; color: #9AA4B2">{{subtitle}}</div>
+          <h1 style="margin: 2px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -0.5px">{{title}}</h1>
+        </div>
+        <button aria-label="Ayarlar" onClick="{{goAyar}}" style="{{gearStyle}}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+        </button>
+      </header>
+
+      <main style="padding: 16px 16px 20px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+
+        <!-- ÖZET -->
+        <sc-if value="{{tOzet}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <section style="background: #191D23; border-radius: 24px; padding: 22px">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; color: #C9D1DB"><span style="{{oz.dot}}"></span>{{oz.label}}</span>
+                <span style="font-size: 12px; font-weight: 600; color: #9AA4B2; background: #20252D; border-radius: 999px; padding: 4px 10px">{{oz.lvl}}</span>
+              </div>
+              <div style="font-size: 42px; font-weight: 800; letter-spacing: -1.5px; margin-top: 14px">{{oz.main}}</div>
+              <div style="font-size: 14px; color: #9AA4B2; margin-top: 2px">{{oz.sub}}</div>
+              <sc-if value="{{oz.showNet}}" hint-placeholder-val="{{ true }}">
+                <div style="margin-top: 18px; min-height: 52px; background: #20252D; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font-size: 15px">
+                  <span style="color: #C9D1DB">Eline geçecek (tahmini)</span>
+                  <span style="font-weight: 700; color: #4ADE80">{{oz.net}}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 16px 0; font-size: 14px">
+                  <span style="color: #9AA4B2">Kesinti</span>
+                  <span style="font-weight: 700; color: #FB923C; text-align: right">{{oz.kesTl}} · {{oz.kesEur}}</span>
+                </div>
+                <div style="padding: 2px 16px 0; font-size: 12px; color: #6B7482; text-align: right">{{oz.kesNot}}</div>
+              </sc-if>
+              <div style="margin-top: 10px; min-height: 52px; background: #20252D; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font-size: 15px">
+                <span style="color: #C9D1DB">{{oz.otherLabel}}</span>
+                <span style="font-weight: 700; color: #C4A1FF">{{oz.otherVal}}</span>
+              </div>
+            </section>
+
+            <section style="background: #191D23; border-radius: 24px; padding: 20px">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 700">Bu roster başka yerde</h2>
+                <button onClick="{{goKiyas}}" style="min-height: 40px; background: #20252D; border: none; border-radius: 999px; padding: 0 14px; color: #EEF1F5; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">Kıyasla ›</button>
+              </div>
+              <p style="margin: 6px 0 14px; font-size: 14px; line-height: 1.45; color: #9AA4B2">{{oz.headline}}</p>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <sc-for list="{{oz.rows}}" as="r" hint-placeholder-count="5">
+                  <div style="{{r.rowSt}}">
+                    <span style="{{r.dot}}"></span>
+                    <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">{{r.name}}</span>
+                    <span style="text-align: right">
+                      <span style="display: block; font-size: 15px; font-weight: 700">{{r.compact}}</span>
+                      <span style="{{r.diffSt}}">{{r.diff}}</span>
+                    </span>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+
+            <section style="background: #191D23; border-radius: 24px; padding: 20px">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 700">Roster · {{monthName}}</h2>
+                <button onClick="{{goBelge}}" style="min-height: 40px; background: none; border: none; color: #7C9CFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0">Yükle ›</button>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px">
+                <sc-for list="{{tiles}}" as="ti" hint-placeholder-count="4">
+                  <div style="background: #20252D; border-radius: 16px; padding: 14px">
+                    <div style="font-size: 13px; color: #9AA4B2">{{ti.k}}</div>
+                    <div style="font-size: 22px; font-weight: 700; margin-top: 4px">{{ti.v}}</div>
+                    <div style="font-size: 12px; color: #9AA4B2; margin-top: 2px">{{ti.s}}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px">
+                <sc-for list="{{monthChips}}" as="ch" hint-placeholder-count="3">
+                  <span style="{{ch.style}}">{{ch.label}}</span>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </sc-if>
+
+        <!-- KIYAS -->
+        <sc-if value="{{tKiyas}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <div role="group" aria-label="Rütbe" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: #191D23; border-radius: 14px; padding: 4px">
+                <sc-for list="{{rankSegs}}" as="sg" hint-placeholder-count="2">
+                  <button onClick="{{sg.pick}}" aria-pressed="{{sg.on}}" style="{{sg.style}}">{{sg.label}}</button>
+                </sc-for>
+              </div>
+              <div role="group" aria-label="Dönem" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: #191D23; border-radius: 14px; padding: 4px">
+                <sc-for list="{{periodSegs}}" as="sg" hint-placeholder-count="2">
+                  <button onClick="{{sg.pick}}" aria-pressed="{{sg.on}}" style="{{sg.style}}">{{sg.label}}</button>
+                </sc-for>
+              </div>
+            </div>
+            <sc-if value="{{showYears}}" hint-placeholder-val="{{ false }}">
+              <div role="group" aria-label="Yıl" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: #191D23; border-radius: 14px; padding: 4px">
+                <sc-for list="{{yearSegs}}" as="sg" hint-placeholder-count="3">
+                  <button onClick="{{sg.pick}}" aria-pressed="{{sg.on}}" style="{{sg.style}}">{{sg.label}}</button>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+              <span style="font-size: 13px; color: #9AA4B2; margin-right: 2px">Kıyasla:</span>
+              <sc-for list="{{kq.chips}}" as="ch" hint-placeholder-count="5">
+                <button onClick="{{ch.pick}}" aria-pressed="{{ch.on}}" aria-label="{{ch.aria}}" style="{{ch.st}}"><span style="{{ch.dot}}"></span>{{ch.label}}</button>
+              </sc-for>
+            </div>
+
+            <section style="background: #1C2330; border-radius: 22px; padding: 18px 20px">
+              <div style="font-size: 13px; font-weight: 600; color: #9DB3FF">{{kq.kicker}}</div>
+              <div style="font-size: 20px; font-weight: 700; line-height: 1.3; margin-top: 6px">{{kq.headline}}</div>
+              <div style="font-size: 13px; line-height: 1.5; color: #9AA4B2; margin-top: 8px">{{kq.foot}}</div>
+            </section>
+
+            <sc-for list="{{kq.rows}}" as="r" hint-placeholder-count="5">
+              <section style="{{r.cardSt}}">
+                <button onClick="{{r.toggle}}" aria-expanded="{{r.exp}}" style="width: 100%; background: none; border: none; padding: 16px 16px 14px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 10px">
+                  <span style="display: flex; align-items: center; gap: 10px; width: 100%">
+                    <span style="flex: 1; min-width: 0">
+                      <span style="display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 700"><span style="{{r.dot}}"></span>{{r.name}}<span style="{{r.youSt}}">SEN</span></span>
+                      <span style="display: block; font-size: 12px; color: #9AA4B2; margin-top: 2px">{{r.lvl}}</span>
+                    </span>
+                    <span style="text-align: right; flex-shrink: 0">
+                      <span style="display: block; font-size: 19px; font-weight: 800">{{r.compact}}</span>
+                      <span style="{{r.nativeSt}}">{{r.native}}</span>
+                    </span>
+                  </span>
+                  <span style="display: flex; align-items: center; gap: 10px; width: 100%">
+                    <span style="flex: 1; height: 8px; background: #20252D; border-radius: 4px; overflow: hidden"><span style="{{r.bar}}"></span></span>
+                    <span style="{{r.diffSt}}">{{r.diff}}</span>
+                  </span>
+                  <span style="{{r.tagWrap}}">
+                    <sc-for list="{{r.tags}}" as="tg" hint-placeholder-count="1">
+                      <span style="{{tg.st}}">{{tg.t}}</span>
+                    </sc-for>
+                  </span>
+                </button>
+                <sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}">
+                  <div style="margin: 0 16px 16px; background: #20252D; border-radius: 16px; padding: 4px 14px">
+                    <sc-for list="{{r.det}}" as="d" hint-placeholder-count="5">
+                      <div style="{{d.st}}"><span style="{{d.kSt}}">{{d.k}}</span><span>{{d.v}}</span></div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </section>
+            </sc-for>
+            <p style="margin: 2px 4px 0; font-size: 12px; line-height: 1.5; color: #6B7482">Satıra dokun, kalem kalem dökümü aç. Kıdem ve ücretler Ayarlar’da.</p>
+          </div>
+        </sc-if>
+
+        <!-- MAAŞIM -->
+        <sc-if value="{{tMaas}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <sc-if value="{{nt.notSxs}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #FDBA74; background: #2A2118; border-radius: 16px; padding: 14px">Kesinti hesabı şimdilik SunExpress için. Aşağıdaki rakamlar SunExpress’e göre.</p>
+            </sc-if>
+            <div role="group" aria-label="Rütbe" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: #191D23; border-radius: 14px; padding: 4px">
+              <sc-for list="{{rankSegsLong}}" as="sg" hint-placeholder-count="2">
+                <button onClick="{{sg.pick}}" aria-pressed="{{sg.on}}" style="{{sg.style}}">{{sg.label}}</button>
+              </sc-for>
+            </div>
+
+            <section style="background: #191D23; border-radius: 24px; padding: 22px">
+              <div style="font-size: 15px; color: #C9D1DB">SunExpress · {{nt.lvl}}</div>
+              <div style="font-size: 42px; font-weight: 800; letter-spacing: -1.5px; margin-top: 12px; color: #4ADE80">{{nt.net}}</div>
+              <div style="font-size: 14px; color: #9AA4B2; margin-top: 2px">Eline geçecek · reel {{nt.reel}}</div>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px">
+                <div style="background: #20252D; border-radius: 16px; padding: 12px 14px">
+                  <label for="kurNet" style="font-size: 13px; color: #9AA4B2">{{nt.kurLabel}}</label>
+                  <input id="kurNet" inputmode="decimal" value="{{nt.kurText}}" placeholder="{{nt.kurPh}}" onChange="{{nt.onKur}}" style="width: 100%; box-sizing: border-box; margin-top: 6px; min-height: 44px; background: #191D23; border: 1px solid #2E3540; border-radius: 12px; color: #EEF1F5; padding: 0 12px; font-family: Inter, sans-serif; font-size: 18px; font-weight: 600; text-align: right">
+                  <div style="font-size: 11px; line-height: 1.4; color: #9AA4B2; margin-top: 6px">{{nt.kurNote}}</div>
+                </div>
+                <div style="background: #20252D; border-radius: 16px; padding: 12px 14px">
+                  <div style="font-size: 13px; color: #9AA4B2">Off to duty</div>
+                  <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 6px">
+                    <button aria-label="OTD azalt" onClick="{{nt.otdDown}}" style="width: 44px; height: 44px; border-radius: 22px; background: #191D23; border: 1px solid #2E3540; color: #EEF1F5; font-size: 22px; cursor: pointer">−</button>
+                    <span style="font-size: 22px; font-weight: 700">{{nt.otd}}</span>
+                    <button aria-label="OTD artır" onClick="{{nt.otdUp}}" style="width: 44px; height: 44px; border-radius: 22px; background: #191D23; border: 1px solid #2E3540; color: #EEF1F5; font-size: 22px; cursor: pointer">+</button>
+                  </div>
+                  <div style="font-size: 11px; color: #9AA4B2; margin-top: 6px">Gün başı {{nt.otdRate}} €</div>
+                </div>
+              </div>
+            </section>
+
+            <section style="background: #191D23; border-radius: 24px; padding: 8px 20px">
+              <sc-for list="{{nt.lines}}" as="ln" hint-placeholder-count="10">
+                <div style="{{ln.st}}"><span style="{{ln.kSt}}">{{ln.k}}</span><span>{{ln.v}}</span></div>
+              </sc-for>
+            </section>
+
+            <section style="background: #191D23; border-radius: 24px; overflow: clip">
+              <button onClick="{{ewNt.toggle}}" aria-expanded="{{ewNt.exp}}" style="width: 100%; min-height: 64px; background: none; border: none; padding: 0 20px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left">
+                <span style="width: 10px; height: 10px; border-radius: 5px; background: #2DD4BF"></span>
+                <span style="flex: 1">
+                  <span style="display: block; font-size: 16px; font-weight: 700">Eurowings’te olsaydın</span>
+                  <span style="display: block; font-size: 13px; color: #9AA4B2; margin-top: 2px">Almanya neti {{ewNt.net}}</span>
+                </span>
+                <span style="font-size: 18px; color: #9AA4B2">{{ewNt.chev}}</span>
+              </button>
+              <sc-if value="{{ewNt.open}}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 0 20px 16px">
+                  <p style="margin: 0 0 4px; font-size: 13px; line-height: 1.5; color: #9AA4B2">{{ewNt.profile}}</p>
+                  <sc-for list="{{ewNt.lines}}" as="ln" hint-placeholder-count="9">
+                    <div style="{{ln.st}}"><span style="{{ln.kSt}}">{{ln.k}}</span><span>{{ln.v}}</span></div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </section>
+          </div>
+        </sc-if>
+
+        <!-- ROSTER -->
+        <sc-if value="{{tBelge}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <button aria-label="Önceki ay" onClick="{{rs.prev}}" style="width: 44px; height: 44px; border-radius: 14px; background: #191D23; border: none; color: #EEF1F5; font-size: 20px; cursor: pointer">‹</button>
+              <div style="text-align: center">
+                <div style="font-size: 18px; font-weight: 700">{{rs.monthLabel}}</div>
+                <div style="{{rs.srcSt}}">{{rs.srcTxt}}</div>
+              </div>
+              <button aria-label="Sonraki ay" onClick="{{rs.next}}" style="width: 44px; height: 44px; border-radius: 14px; background: #191D23; border: none; color: #EEF1F5; font-size: 20px; cursor: pointer">›</button>
+            </div>
+
+            <sc-if value="{{rs.isDemo}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #FDBA74; background: #2A2118; border-radius: 14px; padding: 12px 14px">Örnek ay: uçuşlar uydurma, sadece akışı göstermek için. Gerçek uygulamada kendi PDF’in okunur.</p>
+            </sc-if>
+
+            <section style="background: #191D23; border-radius: 24px; padding: 20px">
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{rs.steps}}" as="sp" hint-placeholder-count="3">
+                  <div style="{{sp.boxSt}}">
+                    <div style="{{sp.dotSt}}">{{sp.mark}}</div>
+                    <div style="font-size: 14px; font-weight: 700; margin-top: 8px">{{sp.label}}</div>
+                    <div style="font-size: 12px; color: #9AA4B2; margin-top: 2px">{{sp.sub}}</div>
+                  </div>
+                </sc-for>
+              </div>
+              <button onClick="{{rs.action}}" style="margin-top: 16px; width: 100%; min-height: 54px; background: #7C9CFF; border: none; border-radius: 16px; color: #0B1220; font-family: Inter, sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>{{rs.actionLabel}}
+              </button>
+              <sc-if value="{{rs.hasSecond}}" hint-placeholder-val="{{ false }}">
+                <button onClick="{{rs.second}}" style="margin-top: 8px; width: 100%; min-height: 48px; background: #20252D; border: none; border-radius: 14px; color: #EEF1F5; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">{{rs.secondLabel}}</button>
+              </sc-if>
+              <input type="file" accept="application/pdf,.pdf" id="{{rs.fileId}}" onChange="{{rs.onPdf}}" aria-label="Roster PDF" style="display: none">
+              <sc-if value="{{rs.hasMsg}}" hint-placeholder-val="{{ false }}">
+                <p role="status" style="{{rs.msgSt}}">{{rs.msg}}</p>
+              </sc-if>
+              <p style="margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: #9AA4B2">{{rs.note}}</p>
+            </section>
+
+            <section style="background: #191D23; border-radius: 24px; padding: 20px">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 700">{{bd.title}}</h2>
+                <span style="{{bd.statusSt}}">{{bd.status}}</span>
+              </div>
+              <p style="margin: 6px 0 14px; font-size: 13px; line-height: 1.5; color: #9AA4B2">Duty bazlı final hesap (SunExpress, Eurowings) bordrodan: ödenen duty, gece ve sector. Sector’ün her 300 €’su 1 off to duty sayılır. Leg ve blok rosterdan gelmeye devam eder.</p>
+              <button style="width: 100%; min-height: 52px; background: #20252D; border: 1.5px dashed #3A4250; border-radius: 16px; color: #EEF1F5; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"></path><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"></path></svg>Payroll PDF yükle
+              </button>
+              <div style="font-size: 12px; color: #6B7482; margin: 8px 0 6px">Prototipte PDF okunmuyor; değerleri elle girebilirsin.</div>
+              <sc-for list="{{bd.fields}}" as="f" hint-placeholder-count="4">
+                <div style="display: flex; align-items: center; gap: 10px; padding: 4px 0">
+                  <label for="{{f.id}}" style="flex: 1; min-width: 0; font-size: 14px; color: #C9D1DB">{{f.label}}</label>
+                  <input id="{{f.id}}" inputmode="decimal" value="{{f.val}}" onChange="{{f.on}}" style="{{f.style}}">
+                </div>
+              </sc-for>
+              <sc-if value="{{bd.has}}" hint-placeholder-val="{{ false }}">
+                <div style="margin-top: 12px; background: #20252D; border-radius: 16px; padding: 4px 14px">
+                  <sc-for list="{{bd.rows}}" as="d" hint-placeholder-count="6">
+                    <div style="{{d.st}}"><span style="{{d.kSt}}">{{d.k}}</span><span>{{d.v}}</span></div>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid #252B33">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                  <div>
+                    <div style="font-size: 15px; font-weight: 700">Bordro arşivi</div>
+                    <div style="font-size: 12px; color: #9AA4B2; margin-top: 2px">{{bd.archSum}}</div>
+                  </div>
+                  <span style="display: flex; align-items: center; gap: 4px">
+                    <button aria-label="Önceki yıl" onClick="{{bd.archPrev}}" style="width: 44px; height: 44px; border-radius: 12px; background: #20252D; border: none; color: #EEF1F5; font-size: 18px; cursor: pointer">‹</button>
+                    <span style="min-width: 48px; text-align: center; font-size: 15px; font-weight: 700">{{bd.archYear}}</span>
+                    <button aria-label="Sonraki yıl" onClick="{{bd.archNext}}" style="width: 44px; height: 44px; border-radius: 12px; background: #20252D; border: none; color: #EEF1F5; font-size: 18px; cursor: pointer">›</button>
+                  </span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 10px">
+                  <sc-for list="{{bd.arch}}" as="a" hint-placeholder-count="12">
+                    <button onClick="{{a.pick}}" aria-pressed="{{a.on}}" aria-label="{{a.aria}}" style="{{a.st}}">{{a.label}}<span style="{{a.dot}}"></span></button>
+                  </sc-for>
+                </div>
+                <p style="margin: 10px 0 0; font-size: 12px; line-height: 1.5; color: #6B7482">Geçmiş bir ayın bordrosunu eklemek için ayı seç, PDF’i yükle ya da değerleri yaz. Her bordro o ayın kaydı olarak saklanır; o ay için hesaplar ve yıllık kıyas onu kullanır.</p>
+              </div>
+            </section>
+
+            <sc-if value="{{rs.hasData}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 14px">
+                <section style="background: #191D23; border-radius: 24px; padding: 20px">
+                  <h2 style="margin: 0; font-size: 18px; font-weight: 700">Hesaba giren</h2>
+                  <p style="margin: 4px 0 14px; font-size: 13px; color: #9AA4B2">{{rs.totalsNote}}</p>
+                  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                    <sc-for list="{{rs.totals}}" as="ti" hint-placeholder-count="6">
+                      <div style="background: #20252D; border-radius: 16px; padding: 14px">
+                        <div style="font-size: 13px; color: #9AA4B2">{{ti.k}}</div>
+                        <div style="font-size: 22px; font-weight: 700; margin-top: 4px">{{ti.v}}</div>
+                        <div style="{{ti.sSt}}">{{ti.s}}</div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </section>
+
+                <section style="background: #191D23; border-radius: 24px; padding: 20px">
+                  <h2 style="margin: 0; font-size: 18px; font-weight: 700">Plana göre değişenler</h2>
+                  <p style="margin: 4px 0 8px; font-size: 13px; color: #9AA4B2">{{rs.changesNote}}</p>
+                  <sc-for list="{{rs.changes}}" as="c" hint-placeholder-count="4">
+                    <div style="display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #252B33">
+                      <div style="width: 44px; flex-shrink: 0; text-align: center">
+                        <div style="font-size: 18px; font-weight: 700">{{c.day}}</div>
+                        <div style="font-size: 11px; color: #9AA4B2">{{c.wd}}</div>
+                      </div>
+                      <div style="flex: 1; min-width: 0">
+                        <span style="{{c.tagSt}}">{{c.tag}}</span>
+                        <div style="font-size: 14px; font-weight: 600; margin-top: 6px">{{c.title}}</div>
+                        <div style="font-size: 13px; line-height: 1.45; color: #9AA4B2; margin-top: 2px">{{c.detail}}</div>
+                        <div style="{{c.effSt}}">{{c.effect}}</div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </section>
+
+                <section style="background: #191D23; border-radius: 24px; overflow: clip">
+                  <button onClick="{{rs.allToggle}}" aria-expanded="{{rs.allExp}}" style="width: 100%; min-height: 60px; background: none; border: none; padding: 0 20px; color: #EEF1F5; font-family: Inter, sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between">
+                    <span>{{rs.allLabel}}</span><span style="font-size: 18px; color: #9AA4B2">{{rs.allChev}}</span>
+                  </button>
+                  <sc-if value="{{rs.allOpen}}" hint-placeholder-val="{{ false }}">
+                    <div style="padding: 0 20px 12px">
+                      <sc-for list="{{rs.duties}}" as="dt" hint-placeholder-count="8">
+                        <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #252B33">
+                          <div style="width: 44px; flex-shrink: 0; font-size: 14px; font-weight: 700">{{dt.day}}</div>
+                          <div style="flex: 1; min-width: 0">
+                            <div style="{{dt.routeSt}}">{{dt.route}}</div>
+                            <div style="font-size: 12px; color: #9AA4B2; margin-top: 2px">{{dt.times}}</div>
+                          </div>
+                          <span style="{{dt.tagSt}}">{{dt.tag}}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+                </section>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{rs.hasSummary}}" hint-placeholder-val="{{ false }}">
+              <section style="background: #191D23; border-radius: 24px; padding: 20px">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 700">Hesaba giren</h2>
+                <p style="margin: 4px 0 14px; font-size: 13px; color: #9AA4B2">Aylık özet verinden. Görev bazında plan–gerçek karşılaştırması roster yüklenince gelir.</p>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                  <sc-for list="{{rs.sumTotals}}" as="ti" hint-placeholder-count="6">
+                    <div style="background: #20252D; border-radius: 16px; padding: 14px">
+                      <div style="font-size: 13px; color: #9AA4B2">{{ti.k}}</div>
+                      <div style="font-size: 22px; font-weight: 700; margin-top: 4px">{{ti.v}}</div>
+                      <div style="{{ti.sSt}}">{{ti.s}}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+            </sc-if>
+
+            <sc-if value="{{rs.noData}}" hint-placeholder-val="{{ true }}">
+              <section style="background: #191D23; border-radius: 24px; padding: 20px">
+                <h2 style="margin: 0 0 12px; font-size: 18px; font-weight: 700">Nasıl çalışır</h2>
+                <sc-for list="{{rs.how}}" as="hw" hint-placeholder-count="3">
+                  <div style="display: flex; gap: 12px; padding: 8px 0">
+                    <span style="width: 28px; height: 28px; border-radius: 14px; background: #20252D; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex-shrink: 0">{{hw.n}}</span>
+                    <span style="font-size: 14px; line-height: 1.5; color: #C9D1DB">{{hw.t}}</span>
+                  </div>
+                </sc-for>
+              </section>
+            </sc-if>
+
+
+          </div>
+        </sc-if>
+
+        <!-- AYARLAR -->
+        <sc-if value="{{tAyar}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+
+            <section style="background: #191D23; border-radius: 22px; overflow: clip">
+              <button onClick="{{sec.sirket.toggle}}" aria-expanded="{{sec.sirket.exp}}" style="width: 100%; min-height: 68px; background: none; border: none; padding: 0 20px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left">
+                <span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">Şirketim ve kıdem</span><span style="display: block; font-size: 13px; color: #9AA4B2; margin-top: 2px">{{sec.sirket.sum}}</span></span>
+                <span style="font-size: 18px; color: #9AA4B2">{{sec.sirket.chev}}</span>
+              </button>
+              <sc-if value="{{sec.sirket.open}}" hint-placeholder-val="{{ true }}">
+                <div style="padding: 0 20px 20px; display: flex; flex-direction: column; gap: 8px">
+                  <sc-for list="{{pillGroups}}" as="pg" hint-placeholder-count="7">
+                    <div style="font-size: 13px; color: #9AA4B2; margin-top: 8px">{{pg.label}}</div>
+                    <div role="group" aria-label="{{pg.label}}" style="{{pg.gridSt}}">
+                      <sc-for list="{{pg.items}}" as="pl" hint-placeholder-count="4">
+                        <button onClick="{{pl.pick}}" aria-pressed="{{pl.on}}" style="{{pl.style}}">{{pl.label}}</button>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </section>
+
+            <section style="background: #191D23; border-radius: 22px; overflow: clip">
+              <button onClick="{{sec.kur.toggle}}" aria-expanded="{{sec.kur.exp}}" style="width: 100%; min-height: 68px; background: none; border: none; padding: 0 20px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left">
+                <span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">Roster ayı ve kurlar</span><span style="display: block; font-size: 13px; color: #9AA4B2; margin-top: 2px">{{sec.kur.sum}}</span></span>
+                <span style="font-size: 18px; color: #9AA4B2">{{sec.kur.chev}}</span>
+              </button>
+              <sc-if value="{{sec.kur.open}}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 0 20px 20px">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                    <span style="font-size: 13px; color: #9AA4B2">Roster ayı</span>
+                    <span style="display: flex; align-items: center; gap: 4px">
+                      <button aria-label="Önceki yıl" onClick="{{yearPrev}}" style="width: 44px; height: 44px; border-radius: 12px; background: #20252D; border: none; color: #EEF1F5; font-size: 18px; cursor: pointer">‹</button>
+                      <span style="min-width: 52px; text-align: center; font-size: 16px; font-weight: 700">{{yearLabel}}</span>
+                      <button aria-label="Sonraki yıl" onClick="{{yearNext}}" style="width: 44px; height: 44px; border-radius: 12px; background: #20252D; border: none; color: #EEF1F5; font-size: 18px; cursor: pointer">›</button>
+                    </span>
+                  </div>
+                  <div role="group" aria-label="Roster ayı" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; background: #20252D; border-radius: 14px; padding: 4px; margin-top: 8px">
+                    <sc-for list="{{monthPills}}" as="pl" hint-placeholder-count="12">
+                      <button onClick="{{pl.pick}}" aria-pressed="{{pl.on}}" style="{{pl.style}}">{{pl.label}}</button>
+                    </sc-for>
+                  </div>
+
+                  <div style="margin-top: 18px; background: #1C2330; border-radius: 16px; padding: 14px">
+                    <div style="font-size: 14px; font-weight: 600; color: #9DB3FF">{{tcmbInfo}}</div>
+                    <div role="group" aria-label="TCMB kur türü" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: #101317; border-radius: 12px; padding: 4px; margin-top: 10px">
+                      <sc-for list="{{tipPills}}" as="pl" hint-placeholder-count="2">
+                        <button onClick="{{pl.pick}}" aria-pressed="{{pl.on}}" style="{{pl.style}}">{{pl.label}}</button>
+                      </sc-for>
+                    </div>
+                    <p style="margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #9AA4B2">Girmediğin aylarda bu kur kullanılır. Uygulamada her gün tcmb.gov.tr’den otomatik gelir; prototipte sabit.</p>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 18px">
+                    <span style="font-size: 13px; color: #9AA4B2">Aylık EUR/TL kurun</span>
+                    <span style="display: flex; align-items: center; gap: 4px">
+                      <button aria-label="Önceki yılın kurları" onClick="{{kurPrev}}" style="width: 44px; height: 44px; border-radius: 12px; background: #20252D; border: none; color: #EEF1F5; font-size: 18px; cursor: pointer">‹</button>
+                      <span style="min-width: 52px; text-align: center; font-size: 16px; font-weight: 700">{{kurYearLabel}}</span>
+                      <button aria-label="Sonraki yılın kurları" onClick="{{kurNext}}" style="width: 44px; height: 44px; border-radius: 12px; background: #20252D; border: none; color: #EEF1F5; font-size: 18px; cursor: pointer">›</button>
+                    </span>
+                  </div>
+                  <div style="display: flex; flex-direction: column; margin-top: 6px">
+                    <sc-for list="{{kurRows}}" as="kr" hint-placeholder-count="12">
+                      <div style="display: flex; align-items: center; gap: 10px; padding: 4px 0">
+                        <label for="{{kr.eId}}" style="{{kr.labelStyle}}">{{kr.label}}</label>
+                        <span style="{{kr.srcStyle}}">{{kr.src}}</span>
+                        <input id="{{kr.eId}}" inputmode="decimal" value="{{kr.eVal}}" placeholder="TCMB" onChange="{{kr.onE}}" style="{{kr.eSt}}">
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            </section>
+
+            <section style="background: #191D23; border-radius: 22px; overflow: clip">
+              <button onClick="{{sec.roster.toggle}}" aria-expanded="{{sec.roster.exp}}" style="width: 100%; min-height: 68px; background: none; border: none; padding: 0 20px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left">
+                <span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">Roster verisi</span><span style="display: block; font-size: 13px; color: #9AA4B2; margin-top: 2px">{{sec.roster.sum}}</span></span>
+                <span style="font-size: 18px; color: #9AA4B2">{{sec.roster.chev}}</span>
+              </button>
+              <sc-if value="{{sec.roster.open}}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 0 20px 16px">
+                  <sc-if value="{{rosterAuto}}" hint-placeholder-val="{{ false }}">
+                    <div style="background: #1C2330; border-radius: 14px; padding: 14px; margin-bottom: 8px">
+                      <div style="font-size: 14px; font-weight: 600; color: #9DB3FF">{{rosterAutoTxt}}</div>
+                      <button onClick="{{goBelge}}" style="margin-top: 8px; min-height: 40px; background: none; border: none; padding: 0; color: #7C9CFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">Roster ekranına git ›</button>
+                    </div>
+                  </sc-if>
+                  <p style="margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: #9AA4B2">{{rosterManualTxt}}</p>
+                  <sc-for list="{{rosterFields}}" as="f" hint-placeholder-count="8">
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 0">
+                      <label for="{{f.id}}" style="flex: 1; min-width: 0; font-size: 14px; color: #C9D1DB">{{f.label}}</label>
+                      <input id="{{f.id}}" inputmode="decimal" value="{{f.val}}" onChange="{{f.on}}" style="{{f.style}}">
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </section>
+
+            <section style="background: #191D23; border-radius: 22px; overflow: clip">
+              <button onClick="{{sec.vergi.toggle}}" aria-expanded="{{sec.vergi.exp}}" style="width: 100%; min-height: 68px; background: none; border: none; padding: 0 20px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left">
+                <span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">Vergi profili</span><span style="display: block; font-size: 13px; color: #9AA4B2; margin-top: 2px">{{sec.vergi.sum}}</span></span>
+                <span style="font-size: 18px; color: #9AA4B2">{{sec.vergi.chev}}</span>
+              </button>
+              <sc-if value="{{sec.vergi.open}}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 0 20px 20px; display: flex; flex-direction: column; gap: 8px">
+                  <sc-for list="{{taxPillGroups}}" as="pg" hint-placeholder-count="3">
+                    <div style="font-size: 13px; color: #9AA4B2; margin-top: 8px">{{pg.label}}</div>
+                    <div role="group" aria-label="{{pg.label}}" style="{{pg.gridSt}}">
+                      <sc-for list="{{pg.items}}" as="pl" hint-placeholder-count="2">
+                        <button onClick="{{pl.pick}}" aria-pressed="{{pl.on}}" style="{{pl.style}}">{{pl.label}}</button>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                  <sc-for list="{{taxFields}}" as="f" hint-placeholder-count="2">
+                    <div style="display: flex; align-items: center; gap: 10px; padding: 4px 0">
+                      <label for="{{f.id}}" style="flex: 1; min-width: 0; font-size: 14px; color: #C9D1DB">{{f.label}}</label>
+                      <input id="{{f.id}}" inputmode="decimal" value="{{f.val}}" onChange="{{f.on}}" style="{{f.style}}">
+                    </div>
+                  </sc-for>
+                  <p style="margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #9AA4B2">Şimdilik Eurowings (Almanya) netinde kullanılır.</p>
+                </div>
+              </sc-if>
+            </section>
+
+            <section style="background: #191D23; border-radius: 22px; overflow: clip">
+              <button onClick="{{sec.ucret.toggle}}" aria-expanded="{{sec.ucret.exp}}" style="width: 100%; min-height: 68px; background: none; border: none; padding: 0 20px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 10px; text-align: left">
+                <span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">Ücret tabloları</span><span style="display: block; font-size: 13px; color: #9AA4B2; margin-top: 2px">{{sec.ucret.sum}}</span></span>
+                <span style="font-size: 18px; color: #9AA4B2">{{sec.ucret.chev}}</span>
+              </button>
+              <sc-if value="{{sec.ucret.open}}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 8px">
+                  <p style="margin: 0 4px 4px; font-size: 12px; line-height: 1.5; color: #9AA4B2">Zam gelince buraya yaz. Değiştirdiğin kutu sarı çerçeveli olur.</p>
+                  <sc-for list="{{rateGroups}}" as="g" hint-placeholder-count="6">
+                    <div style="background: #20252D; border-radius: 16px; padding: 0 14px">
+                      <button onClick="{{g.toggle}}" aria-expanded="{{g.exp}}" style="width: 100%; min-height: 52px; background: none; border: none; color: #EEF1F5; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 0; text-align: left">
+                        <span style="{{g.dot}}"></span><span style="flex: 1">{{g.title}}</span><span style="font-size: 12px; font-weight: 400; color: #9AA4B2">{{g.hint}}</span>
+                      </button>
+                      <sc-if value="{{g.open}}" hint-placeholder-val="{{ false }}">
+                        <div style="padding-bottom: 10px">
+                          <sc-for list="{{g.fields}}" as="f" hint-placeholder-count="6">
+                            <div style="display: flex; align-items: center; gap: 8px; padding: 4px 0">
+                              <label for="{{f.id}}" style="flex: 1; min-width: 0; font-size: 13px; color: #C9D1DB">{{f.label}}</label>
+                              <input id="{{f.id}}" inputmode="decimal" value="{{f.val}}" onChange="{{f.on}}" style="{{f.style}}">
+                            </div>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-for>
+                  <button onClick="{{resetRates}}" style="min-height: 48px; background: none; border: none; color: #FB923C; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">Ücretleri kaynak değerlerine döndür</button>
+                </div>
+              </sc-if>
+            </section>
+
+            <section style="background: #191D23; border-radius: 22px; overflow: clip">
+              <button onClick="{{sec.yedek.toggle}}" aria-expanded="{{sec.yedek.exp}}" style="width: 100%; min-height: 68px; background: none; border: none; padding: 0 20px; color: #EEF1F5; font-family: Inter, sans-serif; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px">
+                <span style="flex: 1"><span style="display: block; font-size: 16px; font-weight: 700">Yedek</span><span style="display: block; font-size: 13px; color: #9AA4B2; margin-top: 2px">{{sec.yedek.sum}}</span></span>
+                <span style="font-size: 18px; color: #9AA4B2">{{sec.yedek.chev}}</span>
+              </button>
+              <sc-if value="{{sec.yedek.open}}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 0 20px 20px; display: flex; flex-direction: column; gap: 10px">
+                  <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9AA4B2">Ayarların, kurlar, ücret düzeltmeleri, bordro girişleri ve yüklediğin rosterlar bu cihazda saklanır. Başka cihaza geçmek ya da kaybetmemek için yedek dosyası al; öbür cihazda geri yükle.</p>
+                  <button onClick="{{bk.exp}}" style="min-height: 52px; background: #7C9CFF; border: none; border-radius: 16px; color: #0B1220; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">Yedek dosyası al</button>
+                  <button onClick="{{bk.pick}}" style="min-height: 52px; background: #20252D; border: none; border-radius: 16px; color: #EEF1F5; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; cursor: pointer">Yedekten geri yükle</button>
+                  <input type="file" accept="application/json,.json" id="{{bk.fileId}}" onChange="{{bk.imp}}" aria-label="Yedek dosyası" style="display: none">
+                  <sc-if value="{{bk.hasMsg}}" hint-placeholder-val="{{ false }}">
+                    <p role="status" style="{{bk.msgSt}}">{{bk.msg}}</p>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </section>
+          </div>
+        </sc-if>
+      </main>
+
+      <nav aria-label="Ana menü" style="position: sticky; bottom: 0; z-index: 5; margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #15191E; padding: 8px 8px max(14px, env(safe-area-inset-bottom))">
+        <button onClick="{{nav.ozet.go}}" aria-current="{{nav.ozet.cur}}" style="{{nav.ozet.st}}">
+          <span style="{{nav.ozet.pill}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>
+          Özet
+        </button>
+        <button onClick="{{nav.kiyas.go}}" aria-current="{{nav.kiyas.cur}}" style="{{nav.kiyas.st}}">
+          <span style="{{nav.kiyas.pill}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg></span>
+          Kıyas
+        </button>
+        <button onClick="{{nav.belge.go}}" aria-current="{{nav.belge.cur}}" style="{{nav.belge.st}}">
+          <span style="{{nav.belge.pill}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"></path></svg></span>
+          Roster
+        </button>
+      </nav>
+    </div>
+  </sc-if>
+</div>
+</template>
+<script>window.PILOT_PDFJS = new URL('vendor/', location.href).href;</script>
+<script>
+{
+// Küçük çalışma zamanı: tasarım şablonunu (sc-if, sc-for, {{...}}) telefonda doğrudan çalıştırır
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; this._q = false; }
+  setState(patch) {
+    const p = typeof patch === 'function' ? patch(this.state) : patch;
+    this.state = Object.assign({}, this.state, p);
+    if (!this._q) { this._q = true; queueMicrotask(() => { this._q = false; render(); }); }
+  }
+}
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.uid = Math.random().toString(36).slice(2);
+    const tabMap = { net: 'ozet', maas: 'ozet', kaptan: 'kiyas' };
+    const cfg0 = this.load();
+    if (props.preview === 'rosterDemo' && !cfg0.demoStage) Object.assign(cfg0, { month: 12, year: 2026, demoStage: 4 });
+    this.state = { tab: tabMap[props.startTab] || props.startTab || 'ozet', rank: props.startRank || 'fo', period: 'ay', openCo: '', sec: props.startSec || 'sirket', open: '', ewOpen: false, allOpen: false, kurYear: 0, cfg: cfg0 };
+    this.onExt = this.onExt.bind(this);
+  }
+  defaults() {
+    return { company: null, sxsFoK: 4, sxsCptK: 0, fLvl: 3, cLvl: 0, ewFoK: 0, ewCptK: 0, evli: false, sinif: 'III', church: 0, month: this.props && this.props.demoCompany ? 7 : new Date().getMonth() + 1, year: this.props && this.props.demoCompany ? 2026 : new Date().getFullYear(), tcmbTip: 'alis', kiyasSet: ['sxs', 'pg', 'aj', 'ew', 'fz'], txt: {} };
+  }
+  load() {
+    const d = this.defaults();
+    try {
+      const raw = window.localStorage.getItem('pilotapp.cfg.v1');
+      if (raw) { const c = JSON.parse(raw); return Object.assign(d, c, { txt: Object.assign({}, c.txt || {}) }); }
+    } catch (e) {}
+    return d;
+  }
+  componentDidMount() {
+    try { window.addEventListener('pilotapp-cfg', this.onExt); window.addEventListener('storage', this.onExt); } catch (e) {}
+  }
+  componentWillUnmount() {
+    try { window.removeEventListener('pilotapp-cfg', this.onExt); window.removeEventListener('storage', this.onExt); } catch (e) {}
+  }
+  onExt(e) {
+    if (e && e.detail && e.detail.from === this.uid) return;
+    this.setState({ cfg: this.load() });
+  }
+  setCfg(patch) {
+    const cfg = Object.assign({}, this.state.cfg, patch);
+    this.setState({ cfg: cfg });
+    try {
+      window.localStorage.setItem('pilotapp.cfg.v1', JSON.stringify(cfg));
+      window.dispatchEvent(new CustomEvent('pilotapp-cfg', { detail: { from: this.uid } }));
+    } catch (e) {}
+  }
+  async exportBackup() {
+    const now = new Date(), pad = (x) => String(x).padStart(2, '0');
+    const stamp = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+    const lbl = pad(now.getDate()) + '.' + pad(now.getMonth() + 1) + '.' + now.getFullYear() + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+    const cfg = Object.assign({}, this.state.cfg, { lastBackup: lbl });
+    const body = JSON.stringify({ app: 'pilotapp', v: 1, at: now.toISOString(), cfg: cfg }, null, 1);
+    const name = 'Pilot App yedek ' + stamp + '.json';
+    try {
+      const file = new File([body], name, { type: 'application/json' });
+      // claude.ai içinde açıkken: indirme izni üzerinden kaydet
+      const dl = typeof window !== 'undefined' && window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (dl) {
+        await dl.save({ filename: name, data: body });
+      } else if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: name });
+      } else {
+        const url = URL.createObjectURL(file), a = document.createElement('a');
+        a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+      this.setCfg({ lastBackup: lbl });
+      this.setState({ bkErr: false, bkMsg: 'Yedek hazır: ' + name + '. Dosyalar’a ya da iCloud Drive’a kaydet.' });
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      this.setState({ bkErr: true, bkMsg: 'Yedek alınamadı: ' + (err && err.message ? err.message : err) });
+    }
+  }
+  async importBackup(e) {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    if (e && e.target) e.target.value = '';
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!d || d.app !== 'pilotapp' || !d.cfg || typeof d.cfg !== 'object') throw new Error('Bu bir Pilot App yedeği değil.');
+      // Veri paketi (merge): sadece bordro/roster/ücret verisini ekler, ayarlarına dokunmaz
+      const cur = this.state.cfg;
+      const cfg = d.merge
+        ? Object.assign({}, cur, { txt: Object.assign({}, d.cfg.txt || {}, cur.txt || {}), rosters: Object.assign({}, d.cfg.rosters || {}, cur.rosters || {}) })
+        : Object.assign(this.defaults(), d.cfg, { txt: Object.assign({}, d.cfg.txt || {}) });
+      this.setCfg(cfg);
+      const n = Object.keys(cfg.rosters || {}).length;
+      this.setState({ bkErr: false, bkMsg: 'Geri yüklendi (' + (d.cfg.lastBackup || (d.at ? d.at.slice(0, 10) : 'tarihsiz')) + ' yedeği): ' + Object.keys(cfg.txt).length + ' düzenleme, ' + n + ' roster.' });
+    } catch (err) {
+      this.setState({ bkErr: true, bkMsg: 'Geri yüklenemedi: ' + (err && err.message ? err.message : err) });
+    }
+  }
+  setTxt(id, val) {
+    const txt = Object.assign({}, this.state.cfg.txt);
+    txt[id] = val;
+    this.setCfg({ txt: txt });
+  }
+
+  // Varsayılanlar: whatismynewsalary.com, 11.12.2026. SXS 100 sa üstü: kullanıcı (FO 27,5 · CPT 52,8)
+  DEF() {
+    return {
+      'r.duty': '146:24', 'r.dutyN': '17', 'r.gece': '17:20',
+      'r.s1': '0', 'r.s2': '0', 'r.s3': '2', 'r.s4': '22',
+      'r.geceGun': '7', 'r.geceLeg': '7',
+      'r.c3': '0', 'r.c4': '0', 'r.c5': '0', 'r.otd': '0', 'r.otdEurCpt': '', 'r.sekEur': '0', 'r.digEur': '0', 'r.six': '0',
+      'r.layYi': '0', 'r.layKktc': '0', 'r.layYd': '0',
+      // Pegasus 2024 FO ücretleri (kullanıcının PGS sayfası), yarıyıla göre; çift maaş ve sezon (leg + gece ×1,5) 2026 ile aynı
+      'pg.fo.baz0@2024H1': '72.196', 'pg.fo.baz1@2024H1': '141.580', 'pg.fo.baz2@2024H1': '153.795', 'pg.fo.baz3@2024H1': '169.650',
+      'pg.fo.s1@2024H1': '1.160', 'pg.fo.s2@2024H1': '1.885', 'pg.fo.s3@2024H1': '2.442', 'pg.fo.s4@2024H1': '2.694', 'pg.fo.g@2024H1': '3.182',
+      'pg.fo.baz0@2024H2': '90.245', 'pg.fo.baz1@2024H2': '176.975', 'pg.fo.baz2@2024H2': '192.244', 'pg.fo.baz3@2024H2': '212.063',
+      'pg.fo.s1@2024H2': '1.625', 'pg.fo.s2@2024H2': '2.640', 'pg.fo.s3@2024H2': '3.420', 'pg.fo.s4@2024H2': '3.775', 'pg.fo.g@2024H2': '4.455',
+      // AJet 2024 FO ücretleri (kullanıcının AJET sayfası); çift maaş ve sezon (leg + gece ×1,5) 2026 ile aynı
+      'aj.fo.baz0@2024H1': '82.000', 'aj.fo.baz1@2024H1': '162.360', 'aj.fo.baz2@2024H1': '176.300', 'aj.fo.baz3@2024H1': '194.340',
+      'aj.fo.s1@2024H1': '1.394', 'aj.fo.s2@2024H1': '2.247', 'aj.fo.s3@2024H1': '2.788', 'aj.fo.s4@2024H1': '3.116', 'aj.fo.g@2024H1': '3.690',
+      'aj.fo.baz0@2024H2': '104.550', 'aj.fo.baz1@2024H2': '207.009', 'aj.fo.baz2@2024H2': '224.783', 'aj.fo.baz3@2024H2': '247.784',
+      'aj.fo.s1@2024H2': '1.777', 'aj.fo.s2@2024H2': '2.865', 'aj.fo.s3@2024H2': '3.555', 'aj.fo.s4@2024H2': '3.973', 'aj.fo.g@2024H2': '4.705',
+      // AJet 2024 kaptan ücretleri (kullanıcının CAJET sayfası)
+      'aj.cpt.baz0@2024H1': '239.440', 'aj.cpt.baz1@2024H1': '265.680', 'aj.cpt.baz2@2024H1': '282.080', 'aj.cpt.baz3@2024H1': '291.920',
+      'aj.cpt.s1@2024H1': '2.545', 'aj.cpt.s2@2024H1': '4.100', 'aj.cpt.s3@2024H1': '5.248', 'aj.cpt.s4@2024H1': '5.882', 'aj.cpt.g@2024H1': '6.970',
+      'aj.cpt.baz0@2024H2': '305.286', 'aj.cpt.baz1@2024H2': '338.742', 'aj.cpt.baz2@2024H2': '359.652', 'aj.cpt.baz3@2024H2': '372.198',
+      'aj.cpt.s1@2024H2': '3.241', 'aj.cpt.s2@2024H2': '5.228', 'aj.cpt.s3@2024H2': '6.691', 'aj.cpt.s4@2024H2': '7.423', 'aj.cpt.g@2024H2': '8.887',
+      // Pegasus 2024 kaptan ücretleri (kullanıcının CPGS sayfası)
+      'pg.cpt.baz0@2024H1': '208.684', 'pg.cpt.baz1@2024H1': '232.098', 'pg.cpt.baz2@2024H1': '245.779', 'pg.cpt.baz3@2024H1': '254.906',
+      'pg.cpt.s1@2024H1': '2.175', 'pg.cpt.s2@2024H1': '3.553', 'pg.cpt.s3@2024H1': '4.625', 'pg.cpt.s4@2024H1': '5.062', 'pg.cpt.g@2024H1': '5.994',
+      'pg.cpt.baz0@2024H2': '261.080', 'pg.cpt.baz1@2024H2': '290.123', 'pg.cpt.baz2@2024H2': '307.335', 'pg.cpt.baz3@2024H2': '318.632',
+      'pg.cpt.s1@2024H2': '3.045', 'pg.cpt.s2@2024H2': '4.975', 'pg.cpt.s3@2024H2': '6.475', 'pg.cpt.s4@2024H2': '7.090', 'pg.cpt.g@2024H2': '8.395',
+      // Kaptan tablosundaki seviye: Oca–Nis C2, May–Ara C3
+      
+      
+      // Kullanıcının 2024 seviyesi: Oca–Nis F2, May–Ara F3 (indeks: F1=0)
+      
+      
+      // SXS 2024 (DATA sayfası): duty, XQ gece, off to duty € tutarı; şirket kuru Oca–Haz 40,00 · Tem–Ara 42,00
+      // SXS 2024 sabit maaş (bordro tablosundan, €)
+      
+      
+      // 2024 bordro tablosundaki toplama uyması için kalan ek ödemeler (yatı vb., iki rütbede aynı, €)
+      
+      // SXS 2024 ücretleri (yarıyıl bazında, €): 0–100 saat, 100+ saat, gece duty saati, yatı
+      'sxs.fo.d1@2024H1': '14', 'sxs.fo.d2@2024H1': '25', 'sxs.fo.g@2024H1': '45,36',
+      'sxs.fo.d1@2024H2': '15,4', 'sxs.fo.d2@2024H2': '27,5', 'sxs.fo.g@2024H2': '50',
+      'sxs.cpt.d1@2024H1': '26', 'sxs.cpt.d2@2024H1': '48', 'sxs.cpt.g@2024H1': '64,8',
+      'sxs.cpt.d1@2024H2': '28,6', 'sxs.cpt.d2@2024H2': '52,8', 'sxs.cpt.g@2024H2': '71,3',
+      'sxs.layYi@2024': '30',
+      // 2024 bordro: kaptan off-to-duty tutarı ve sektör ödemesi (€)
+      
+      
+      // 2024: gece yüksek sezonda ×1,5; Pegasus ve AJet ikramiyesi 1 baz maaş (2026 ile aynı)
+            
+      'sxs.yk.2024-01': '40,00',
+      'sxs.yk.2024-02': '40,00',
+      'sxs.yk.2024-03': '40,00',
+      'sxs.yk.2024-04': '40,00',
+      'sxs.yk.2024-05': '40,00',
+      'sxs.yk.2024-06': '40,00',
+      'sxs.yk.2024-07': '42,00',
+      'sxs.yk.2024-08': '42,00',
+      'sxs.yk.2024-09': '42,00',
+      'sxs.yk.2024-10': '42,00',
+      'sxs.yk.2024-11': '42,00',
+      'sxs.yk.2024-12': '36,74',
+      // 2025: maaş sadece SXS için; diğer şirketlerin yalnızca roster verisi var
+      // 2024: sadece SXS, Pegasus, AJet hesaplanır; Eurowings ve flydubai o yıl hiç gösterilmez
+      'maas.ew@2024': 'gizli', 'maas.fz@2024': 'gizli',
+      'maas.pg@2025': 'yok', 'maas.aj@2025': 'yok', 'maas.ew@2025': 'yok', 'maas.fz@2025': 'yok',
+      // SXS bordroları 2025 (sadece SXS): duty, gece, sector, yatan net ve şirket kuru
+      'sxs.yk.2025-01': '52,60',
+      'sxs.yk.2025-02': '52,60',
+      'sxs.yk.2025-03': '52,60',
+      'sxs.yk.2025-04': '52,60',
+      'sxs.yk.2025-05': '52,60',
+      'sxs.yk.2025-06': '52,60',
+      'sxs.yk.2025-07': '56,80',
+      'sxs.yk.2025-08': '56,80',
+      'sxs.yk.2025-09': '56,80',
+      'sxs.yk.2025-10': '56,80',
+      'sxs.yk.2025-11': '56,80',
+      'sxs.yk.2025-12': '56,80',
+      'sxs.yk.2026-01': '63,75',
+      'sxs.yk.2026-07': '63,75',
+      // SXS bordroları 2026 (kullanıcının Genel tablosu): duty ve gece saat (ondalık), sector €, yatan net ₺
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      
+      // Aylık EUR/TL kurların (kullanıcının MB sütunu, 11.12.2026). Boş ay → TCMB günlük kuru.
+      'kur.eur.2023-09': '29,03', 'kur.eur.2023-10': '29,81', 'kur.eur.2023-11': '31,70', 'kur.eur.2023-12': '32,57', 'kur.eur.2024-01': '32,81', 'kur.eur.2024-02': '33,65',
+      'kur.eur.2024-03': '34,80', 'kur.eur.2024-04': '34,67', 'kur.eur.2024-05': '34,87', 'kur.eur.2024-06': '35,13', 'kur.eur.2024-07': '35,76', 'kur.eur.2024-08': '37,67',
+      'kur.eur.2024-09': '38,01', 'kur.eur.2024-10': '37,05', 'kur.eur.2024-11': '36,55', 'kur.eur.2024-12': '36,74', 'kur.eur.2025-01': '37,18', 'kur.eur.2025-02': '38,10',
+      'kur.eur.2025-03': '40,70', 'kur.eur.2025-04': '43,68', 'kur.eur.2025-05': '44,27', 'kur.eur.2025-06': '46,55', 'kur.eur.2025-07': '46,76', 'kur.eur.2025-08': '47,78',
+      'kur.eur.2025-09': '48,64', 'kur.eur.2025-10': '48,65', 'kur.eur.2025-11': '49,01', 'kur.eur.2025-12': '50,45', 'kur.eur.2026-01': '51,70', 'kur.eur.2026-02': '51,70',
+      'kur.eur.2026-03': '51,02', 'kur.eur.2026-04': '52,64', 'kur.eur.2026-05': '53,12', 'kur.eur.2026-06': '53,09', 'kur.eur.2026-07': '54,23', 'kur.eur.2026-08': '55,98',
+      'kur.eur.2026-09': '55,51', 'kur.eur.2026-10': '55,71', 'kur.eur.2026-11': '55,50',
+      // TCMB gösterge kuru (tcmb.gov.tr/kurlar/today.xml). Prototipte sabit; uygulamada her gün otomatik alınır.
+      'tcmb.tarih': '10.12.2026', 'tcmb.eur.alis': '55,4255', 'tcmb.eur.satis': '55,5253', 'tcmb.usd.alis': '51,0035', 'tcmb.usd.satis': '51,0954',
+      'tcmb.aed.alis': '13,8130', 'tcmb.aed.satis': '13,9938',
+      // flydubai (careers.flydubai.com, 11.12.2026): sabit paket + blok saat başı uçuş ücreti, AED
+      'r.blok': '85:29',
+      'fz.fo.baz': '37.000', 'fz.cpt.baz': '50.235', 'fz.fo.saat': '163', 'fz.cpt.saat': '233',
+      'sxs.yk': '63,75',
+      'sxs.fo.baz0': '2.990', 'sxs.fo.baz1': '3.210', 'sxs.fo.baz2': '3.440', 'sxs.fo.baz3': '3.660', 'sxs.fo.baz4': '3.890',
+      'sxs.fo.d1': '15,4', 'sxs.fo.d2': '27,5', 'sxs.fo.g': '50', 'sxs.fo.c3': '11,9', 'sxs.fo.c4': '23,8', 'sxs.fo.c5': '35,7', 'sxs.fo.otd': '300', 'sxs.fo.six': '89,1',
+      'sxs.cpt.baz0': '5.970', 'sxs.cpt.baz1': '6.490', 'sxs.cpt.baz2': '6.720', 'sxs.cpt.baz3': '7.020', 'sxs.cpt.baz4': '7.170',
+      'sxs.cpt.d1': '28,6', 'sxs.cpt.d2': '52,8', 'sxs.cpt.g': '71,3', 'sxs.cpt.c3': '17,9', 'sxs.cpt.c4': '35,8', 'sxs.cpt.c5': '53,7', 'sxs.cpt.otd': '400', 'sxs.cpt.six': '178,2',
+      'sxs.layYi': '30', 'sxs.layYd': '50',
+      'aj.fo.baz0': '182.803', 'aj.fo.baz1': '361.951', 'aj.fo.baz2': '393.028', 'aj.fo.baz3': '433.245',
+      'aj.cpt.baz0': '533.786', 'aj.cpt.baz1': '592.283', 'aj.cpt.baz2': '628.843', 'aj.cpt.baz3': '650.780',
+      'aj.fo.s1': '3.081', 'aj.fo.s2': '4.967', 'aj.fo.s3': '6.163', 'aj.fo.s4': '6.775', 'aj.fo.g': '7.152',
+      'aj.cpt.s1': '5.620', 'aj.cpt.s2': '9.062', 'aj.cpt.s3': '11.601', 'aj.cpt.s4': '12.638', 'aj.cpt.g': '13.285',
+      'aj.layYi': '700', 'aj.layKktc': '980', 'aj.layYd': '60',
+      'aj.sezon': '1,5', 'aj.sezonAy': '6 · 7 · 8 · 9 · 10', 'aj.cift': '4 · 8 · 12',
+      'pg.fo.baz0': '141.866', 'pg.fo.baz1': '278.206', 'pg.fo.baz2': '302.208', 'pg.fo.baz3': '333.364',
+      'pg.cpt.baz0': '410.419', 'pg.cpt.baz1': '456.074', 'pg.cpt.baz2': '482.958', 'pg.cpt.baz3': '500.892',
+      'pg.fo.s1': '2.440', 'pg.fo.s2': '4.060', 'pg.fo.s3': '5.160', 'pg.fo.s4': '5.760', 'pg.fo.g': '6.820',
+      'pg.cpt.s1': '4.575', 'pg.cpt.s2': '7.650', 'pg.cpt.s3': '9.775', 'pg.cpt.s4': '10.800', 'pg.cpt.g': '12.850',
+      'pg.layYi': '870', 'pg.layKktc': '1.020', 'pg.layYd': '50',
+      'pg.sezon': '1,5', 'pg.sezonAy': '6 · 7 · 8 · 9 · 10', 'pg.cift': '4 · 10 · 12',
+      // Eurowings GmbH 2026 (pilotjobsnetwork.com forum tablosu, 11.12.2026)
+      'r.ewSaat': '0',
+      'ew.fo.baz0': '6.283,46', 'ew.fo.baz1': '6.944,87', 'ew.fo.baz2': '7.607,92', 'ew.fo.baz3': '9.263,10', 'ew.fo.baz4': '10.585,93',
+      'ew.cpt.baz0': '10.158,63', 'ew.cpt.baz1': '10.913,36', 'ew.cpt.baz2': '11.669,73', 'ew.cpt.baz3': '13.372,40', 'ew.cpt.baz4': '14.790,17', 'ew.cpt.baz5': '16.209,53', 'ew.cpt.baz6': '17.152,61',
+      'ew.esik': '125', 'ew.f1': '1,0', 'ew.f2': '1,3', 'ew.f3': '1,7', 'ew.harc': '3', 'ew.ay13': '11', 'ew.egitmen': '0',
+      // Almanya 2026 vergi ve sosyal sigorta (çalışan payı)
+      'de.rvTavan': '101.400', 'de.kvTavan': '69.750', 'de.rv': '9,3', 'de.av': '1,3', 'de.kv': '7,3', 'de.kvVergi': '7,0', 'de.zusatz': '2,9',
+      'de.pv': '1,8', 'de.pvCocuksuz': '0,6', 'de.pvCocuk': '0,25', 'de.wk': '1.230', 'de.sa': '36', 'de.soli': '20.350',
+      'tax.yas': '30', 'tax.cocuk': '0'
+    };
+  }
+  t(id) { if (this.RD && this.RD[id] != null) return this.RD[id]; const o = this.state.cfg.txt; const v = (o && o[id] != null) ? o[id] : this.D[id]; return v == null ? '' : v; }
+  ymKey(y, m) { return y + '-' + (m < 10 ? '0' : '') + m; }
+  // Ayın kuru: o aya EUR/TL girdiysen o kalır; girmediysen TCMB günlük kuru
+  tcmb(kind) {
+    const tip = this.state.cfg.tcmbTip === 'satis' ? 'satis' : 'alis';
+    const id = 'tcmb.' + kind + '.' + tip;
+    return { v: this.n(id), txt: this.t(id), tip: tip, tarih: this.t('tcmb.tarih') };
+  }
+  kur(kind, mm) {
+    const c = this.state.cfg;
+    if (kind === 'eur') {
+      const id = 'kur.eur.' + this.ymKey(c.year || 2026, mm || c.month);
+      if (String(this.t(id)).trim() !== '' && this.n(id) > 0) { const mine = c.txt[id] != null && c.txt[id] !== this.D[id]; return { v: this.n(id), txt: this.t(id), id: id, own: true, src: mine ? 'senin' : 'MB' }; }
+    }
+    const T = this.tcmb(kind);
+    return { v: T.v, txt: T.txt, id: '', own: false, tarih: T.tarih, tip: T.tip };
+  }
+  n(id) {
+    const v = parseFloat(String(this.t(id)).replace(/\s/g, '').replace(/\./g, '').replace(',', '.'));
+    return isFinite(v) ? v : 0;
+  }
+  h(id) {
+    const s = String(this.t(id)).trim();
+    if (s.indexOf(':') >= 0) { const p = s.split(':'); return (parseInt(p[0], 10) || 0) + (parseInt(p[1], 10) || 0) / 60; }
+    return this.n(id);
+  }
+  ints(id) { return (String(this.t(id)).match(/\d+/g) || []).map((x) => parseInt(x, 10)); }
+  // Döneme bağlı ücret: önce 'id@YYYYH1|H2', sonra 'id@YYYY', yoksa güncel tablo
+  tr(id, mm) {
+    const y = this.state.cfg.year || 2026; mm = mm || this.state.cfg.month;
+    const ks = [id + '@' + y + 'H' + (mm <= 6 ? 1 : 2), id + '@' + y];
+    for (let i = 0; i < ks.length; i++) { const v = this.t(ks[i]); if (String(v).trim() !== '') return v; }
+    return this.t(id);
+  }
+  nr(id, mm) { const v = parseFloat(String(this.tr(id, mm)).replace(/\s/g, '').replace(/\./g, '').replace(',', '.')); return isFinite(v) ? v : 0; }
+  intsR(id, mm) { return (String(this.tr(id, mm)).match(/\d+/g) || []).map((x) => parseInt(x, 10)); }
+
+  sxs(rank, m) {
+    const c = this.state.cfg, p = 'sxs.' + rank + '.';
+    m = m || c.month;
+    const R = (id) => this.nr(id, m);   // dönem ücreti: id@YYYYH1|H2 → id@YYYY → id
+    const k = rank === 'fo' ? c.sxsFoK : c.sxsCptK;
+    const H = this.h('r.duty'), N = this.h('r.gece');
+    // Aya özel sabit maaş kaydı (ör. 2024 bordro tablosu) seviye tablosunun önüne geçer
+    const bazAy = String(this.t(p + 'bazAy@' + this.ymKey(c.year || 2026, m))).trim();
+    const baz = bazAy !== '' ? this.n(p + 'bazAy@' + this.ymKey(c.year || 2026, m)) : R(p + 'baz' + k);
+    const d1 = Math.min(H, 100) * R(p + 'd1');
+    const d2 = Math.max(0, H - 100) * R(p + 'd2');
+    const g = N * R(p + 'g');
+    const cyc = this.n('r.c3') * R(p + 'c3') + this.n('r.c4') * R(p + 'c4') + this.n('r.c5') * R(p + 'c5');
+    // Bordrodaki OTD tutarı FO'nun; kaptan için ayrı tutar varsa o, yoksa oran (kaptan/FO OTD ücreti) ile
+    const otdE = String(this.t('r.otdEur')).trim(), otdC = String(this.t('r.otdEurCpt')).trim();
+    const otd = rank === 'cpt' && otdC !== '' ? this.n('r.otdEurCpt')
+      : otdE !== '' ? this.n('r.otdEur') * (rank === 'cpt' ? R('sxs.cpt.otd') / (R('sxs.fo.otd') || 1) : 1)
+      : this.n('r.otd') * R(p + 'otd');
+    const sek = this.n('r.sekEur') + this.n('r.digEur');   // sektör + bordrodaki diğer ödemeler (yatı vb.)
+    const six = this.n('r.six') * R(p + 'six');
+    const lay = this.n('r.layYi') * R('sxs.layYi') + this.n('r.layYd') * R('sxs.layYd');
+    return { baz: baz, d1: d1, d2: d2, g: g, cyc: cyc, otd: otd, sek: sek, six: six, lay: lay, H: H, N: N, total: baz + d1 + d2 + g + cyc + otd + sek + six + lay };
+  }
+  // Ay sonu eksiz brüt (ikramiyesiz); önceki yılın ayları için kayıtlı değer
+  eksizAt(co, rank, y, mm) {
+    const c = this.state.cfg;
+    if (y !== (c.year || 2026)) return this.n(co + '.eksiz.' + rank + '@' + this.ymKey(y, mm));
+    const saved = this.RD, R = this.rosterData(y, mm);
+    if (!R.map) return 0;
+    this.RD = R.map; const v = this.legCo(co, rank, mm, true).total; this.RD = saved;
+    return v;
+  }
+  legCo(co, rank, m, noEk) {
+    const c = this.state.cfg, p = co + '.' + rank + '.';
+    // O aya ait seviye kaydı varsa (ör. 2024'te F2 → F3) onu kullan
+    const lvO = String(this.t('lvl.' + (rank === 'fo' ? 'f' : 'c') + '@' + this.ymKey(c.year || 2026, m))).trim();
+    const lvl = lvO !== '' ? parseInt(lvO, 10) : (rank === 'fo' ? c.fLvl : c.cLvl);
+    let dbl = this.intsR(co + '.cift', m).indexOf(m) >= 0 ? 2 : 1;
+    if (noEk) dbl = 1;
+    const f = this.intsR(co + '.sezonAy', m).indexOf(m) >= 0 ? this.nr(co + '.sezon', m) : 1;
+    let baz = this.nr(p + 'baz' + lvl, m) * dbl, ek = 0;
+    // İkramiye kuralı 'ort': ikramiye = önceki N ayın ikramiyesiz brüt ortalaması (2024 Pegasus: Nisan 6, Ekim 6, Aralık 2 ay)
+    const pen = String(this.tr(co + '.ciftPencere', m)).trim();
+    if (dbl === 2 && pen !== '') {
+      const mm = (pen.match(new RegExp('(?:^|[^0-9])' + m + ':(\\d+)')) || [])[1];
+      if (mm) {
+        const N = parseInt(mm, 10), y0 = c.year || 2026; let sum = 0;
+        for (let i = 1; i <= N; i++) { let yy = y0, k = m - i; if (k < 1) { k += 12; yy -= 1; } sum += this.eksizAt(co, rank, yy, k); }
+        ek = sum / N; baz = baz / 2 + ek;
+      }
+    }
+    const s = [1, 2, 3, 4].map((i) => this.n('r.s' + i) * this.nr(p + 's' + i, m) * f);
+    const gCount = co === 'aj' ? this.n('r.geceGun') : this.n('r.geceLeg');
+    // Gece ücretine sezon çarpanı: dönem için ayrı kayıt varsa o (2024 Pegasus: gece çarpansız)
+    const fgv = String(this.tr(co + '.sezonGece', m)).trim();
+    const fg = f > 1 && fgv !== '' ? this.nr(co + '.sezonGece', m) : f;
+    const g = gCount * this.nr(p + 'g', m) * fg;
+    const ydKur = co === 'aj' ? this.kur('usd', m).v : this.kur('eur', m).v;
+    const lay = this.n('r.layYi') * this.n(co + '.layYi') + this.n('r.layKktc') * this.n(co + '.layKktc') + this.n('r.layYd') * this.n(co + '.layYd') * ydKur;
+    return { baz: baz, dbl: dbl, f: f, s: s, g: g, gCount: gCount, lay: lay, lvl: lvl, total: baz + s[0] + s[1] + s[2] + s[3] + g + lay };
+  }
+  ew(rank, m) {
+    const c = this.state.cfg, p = 'ew.' + rank + '.';
+    const k = rank === 'fo' ? c.ewFoK : c.ewCptK;
+    const baz = this.n(p + 'baz' + k);
+    const thr = this.n('ew.esik') || 125;
+    const over = Math.max(0, this.h('r.duty') - thr);
+    const rate = baz / thr;
+    const ot = rate * (Math.min(over, 5) * this.n('ew.f1') + Math.min(Math.max(over - 5, 0), 20) * this.n('ew.f2') + Math.max(over - 25, 0) * this.n('ew.f3'));
+    const b13 = m === Math.round(this.n('ew.ay13')) ? baz : 0;
+    const harc = this.n('r.ewSaat') * this.n('ew.harc');
+    const egit = this.n('ew.egitmen');
+    return { baz: baz, ot: ot, over: over, b13: b13, harc: harc, egit: egit, total: baz + ot + b13 + harc + egit };
+  }
+  // § 32a EStG 2026 tarifesi
+  T(x) {
+    x = Math.floor(x);
+    if (x <= 12348) return 0;
+    if (x <= 17799) { const y = (x - 12348) / 1e4; return Math.floor((914.51 * y + 1400) * y); }
+    if (x <= 69878) { const z = (x - 17799) / 1e4; return Math.floor((173.10 * z + 2397) * z + 1034.87); }
+    if (x <= 277825) return Math.floor(0.42 * x - 11135.63);
+    return Math.floor(0.45 * x - 19470.38);
+  }
+  // Yıllık brütten Almanya kesintileri ve net
+  de(G) {
+    const c = this.state.cfg;
+    const rvB = Math.min(G, this.n('de.rvTavan')), kvB = Math.min(G, this.n('de.kvTavan'));
+    const kids = this.n('tax.cocuk'), age = this.n('tax.yas');
+    let pvR = this.n('de.pv');
+    if (kids === 0 && age >= 23) pvR += this.n('de.pvCocuksuz');
+    if (kids >= 2) pvR -= this.n('de.pvCocuk') * (Math.min(kids, 5) - 1);
+    const z = this.n('de.zusatz') / 2;
+    const rv = rvB * this.n('de.rv') / 100, av = rvB * this.n('de.av') / 100;
+    const kv = kvB * (this.n('de.kv') + z) / 100, pv = kvB * pvR / 100;
+    const kvTax = kvB * (this.n('de.kvVergi') + z) / 100;
+    const zvE = Math.max(0, G - this.n('de.wk') - this.n('de.sa') - rv - kvTax - pv);
+    const cls = c.evli ? c.sinif : 'I';
+    const tax = cls === 'III' ? 2 * this.T(zvE / 2) : this.T(zvE);
+    const thr = this.n('de.soli') * (cls === 'III' ? 2 : 1);
+    const soli = tax <= thr ? 0 : Math.min(tax * 0.055, (tax - thr) * 0.119);
+    const church = tax * (c.church || 0) / 100;
+    return { rv: rv, av: av, kv: kv, pv: pv, pvR: pvR, tax: tax, soli: soli, church: church, cls: cls, net: G - rv - av - kv - pv - tax - soli - church };
+  }
+  ewNetMonth(rank, m) {
+    const E = this.ew(rank, m);
+    const g = E.baz + E.ot + E.egit;
+    const d = this.de(12 * g);
+    const k = (x) => x / 12;
+    return { g: g, rv: k(d.rv), av: k(d.av), kv: k(d.kv), pv: k(d.pv), pvR: d.pvR, tax: k(d.tax), soli: k(d.soli), church: k(d.church), cls: d.cls, harc: E.harc, net: k(d.net) + E.harc };
+  }
+  fz(rank) {
+    const baz = this.n('fz.' + rank + '.baz');
+    const B = this.h('r.blok');
+    const ucus = B * this.n('fz.' + rank + '.saat');
+    return { baz: baz, ucus: ucus, B: B, total: baz + ucus };
+  }
+  // SXS'in ödemede kullandığı kur: o ay için girilmişse o, yoksa Ayarlar'daki genel değer
+  sxsYk(mm) { const id = 'sxs.yk.' + this.ymKey(this.state.cfg.year || 2026, mm || this.state.cfg.month); return String(this.t(id)).trim() !== '' && this.n(id) > 0 ? this.n(id) : this.n('sxs.yk'); }
+  sxsYkTxt(mm) { return this.sxsYk(mm).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  maasMode(co, y) { return String(this.t('maas.' + co + '@' + (y || this.state.cfg.year || 2026))).trim(); }
+  dataOnly(co, y) { const v = this.maasMode(co, y); return v === 'yok' || v === 'gizli'; }
+  hiddenCo(co, y) { return co !== this.state.cfg.company && this.maasMode(co, y) === 'gizli'; }
+  brut(co, rank, m) {
+    if (this.dataOnly(co)) return 0;
+    if (co === 'fz') return this.fz(rank).total * this.kur('aed', m).v;
+    if (co === 'ew') return this.ew(rank, m).total * this.kur('eur', m).v;
+    if (co === 'sxs') {
+      const ekK = 'pay.' + this.ymKey(this.state.cfg.year || 2026, m) + (rank === 'cpt' ? '.ekEurCpt' : '.ekEur');
+      return (this.sxs(rank, m).total + this.n(ekK)) * this.sxsYk(m);
+    }
+    return this.legCo(co, rank, m).total;
+  }
+  // Yıllık: verisi olan her ay kendi rosterıyla; hiç veri yoksa bu ay × 12
+  dataMonths() { const y = this.state.cfg.year || 2026, a = []; for (let mm = 1; mm <= 12; mm++) if (this.rosterData(y, mm).map) a.push(mm); return a; }
+  year(co, rank) {
+    const y = this.state.cfg.year || 2026, saved = this.RD, ms = this.dataMonths();
+    let s = 0;
+    if (ms.length) {
+      ms.forEach((mm) => {
+        const R = this.rosterData(y, mm);
+        const legBased = co === 'aj' || co === 'pg' || co === 'fz';
+        if (legBased && !R.S && !R.R) return;
+        this.RD = R.map; s += this.brut(co, rank, mm);
+      });
+      this.RD = saved;
+    }
+    else { for (let mm = 1; mm <= 12; mm++) s += this.brut(co, rank, mm); }
+    return s;
+  }
+
+  // Yıllık € karşılığı: her ayın ₺ brütü o ayın EUR kuruyla (girilen / MB aylık ortalama / TCMB) çevrilip toplanır
+  yearEur(co, rank) {
+    const y = this.state.cfg.year || 2026, saved = this.RD, ms = this.dataMonths();
+    let s = 0;
+    ms.forEach((mm) => {
+      const R = this.rosterData(y, mm);
+      if ((co === 'aj' || co === 'pg' || co === 'fz') && !R.S && !R.R) return;
+      this.RD = R.map; const k = this.kur('eur', mm).v; if (k > 0) s += this.brut(co, rank, mm) / k;
+    });
+    this.RD = saved;
+    return s;
+  }
+  tl(x) { return Math.round(x).toLocaleString('tr-TR') + ' ₺'; }
+  n0(x) { return Math.round(x).toLocaleString('tr-TR'); }
+  e2(x) { return x.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+  pctTxt(v, ref) { const d = (v - ref) / ref * 100; return (d >= 0 ? '+' : '−') + Math.abs(d).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + '%'; }
+  seg(on, accent) {
+    return 'min-height: 40px; border: none; border-radius: 10px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0 2px; ' +
+      (on ? (accent === 'cpt' ? 'background: #D98CFF; color: #1A0620' : 'background: #4FD1E8; color: #04141A') : 'background: transparent; color: #8B98A9');
+  }
+
+  // ===== ROSTER SÜRÜMLERİ =====
+  // Görev: { d: gün, t: 'FLT'|'SBY', rep, rel (ay başından UTC dakika), legs: [{ fn, fr, to, dep, blk }] }
+  // ÖRNEK VERİ (Aralık 2026): gerçek PDF okununca yerini gerçek roster alır.
+  rtrip(d, dest, depHM, opt) {
+    const B = { DUS: 215, FRA: 200, CGN: 210, STR: 195, MUC: 175, AYT: 70, ADB: 65, FKB: 190 };
+    const FN = { DUS: 'XQ 581', FRA: 'XQ 541', CGN: 'XQ 561', STR: 'XQ 571', MUC: 'XQ 551', AYT: 'XQ 7100', ADB: 'XQ 7200' };
+    const o = opt || {};
+    const p = depHM.split(':');
+    let t = (d - 1) * 1440 + parseInt(p[0], 10) * 60 + parseInt(p[1], 10);
+    const legs = [];
+    const trips = o.double ? 2 : 1;
+    for (let i = 0; i < trips; i++) {
+      const num = parseInt(FN[dest].split(' ')[1], 10) + i * 2;
+      const out = { fn: 'XQ ' + num, fr: 'ESB', to: dest, dep: t, blk: B[dest] };
+      legs.push(out); t += out.blk + 45;
+      const back = { fn: 'XQ ' + (num + 1), fr: dest, to: 'ESB', dep: t, blk: B[dest] };
+      legs.push(back); t += back.blk + 45;
+    }
+    const first = legs[0].dep, lastArr = legs[legs.length - 1].dep + legs[legs.length - 1].blk;
+    return { d: d, t: 'FLT', rep: first - 60, rel: lastArr + 30, legs: legs };
+  }
+  sby(d) { return { d: d, t: 'SBY', rep: (d - 1) * 1440 + 240, rel: (d - 1) * 1440 + 960, legs: [] }; }
+  demoPlan() {
+    const r = (d, x, h, o) => this.rtrip(d, x, h, o);
+    return [r(1, 'DUS', '05:00'), r(2, 'FRA', '06:00'), r(4, 'CGN', '22:30'), r(6, 'DUS', '05:30'), r(8, 'FRA', '07:00'), this.sby(9),
+      r(11, 'MUC', '06:00'), r(12, 'AYT', '05:00', { double: true }), r(14, 'STR', '05:00'), r(15, 'DUS', '23:00'), r(18, 'FRA', '05:30'),
+      r(20, 'CGN', '06:00'), this.sby(21), r(23, 'DUS', '22:30'), r(24, 'STR', '06:00'), r(26, 'MUC', '05:30'), r(27, 'FRA', '23:15'),
+      r(29, 'AYT', '06:00', { double: true }), r(30, 'DUS', '05:00')];
+  }
+  // stage: 1 taslak, 2 güncel (10 Ağu), 3 güncel (20 Ağu), 4 final (31 Ağu)
+  demoVersion(stage) {
+    let a = this.demoPlan();
+    const set = (d, duty) => { a = a.filter((x) => x.d !== d); if (duty) a.push(duty); };
+    const shift = (d, endDelta) => { const x = a.find((y) => y.d === d); const L = x.legs[x.legs.length - 1]; x.legs = x.legs.slice(0, -1).concat([Object.assign({}, L, { blk: L.blk + endDelta })]); x.rel += endDelta; };
+    if (stage >= 2) {
+      shift(6, -35);
+      const f = a.find((y) => y.d === 8); f.legs = f.legs.map((l, i) => Object.assign({}, l, { dep: l.dep + 75 })); f.rel += 75;
+      set(9, this.rtrip(9, 'ADB', '08:00'));
+    }
+    if (stage >= 3) {
+      set(14, null);
+      set(17, this.rtrip(17, 'AYT', '06:00'));
+      shift(18, 20);
+    }
+    if (stage >= 4) {
+      const p = this.rtrip(24, 'STR', '06:00');
+      const o = p.legs[0], b = p.legs[1];
+      const l1 = { fn: o.fn, fr: 'ESB', to: 'FKB', dep: o.dep, blk: 190 };
+      const l2 = { fn: o.fn, fr: 'FKB', to: 'STR', dep: l1.dep + l1.blk + 70, blk: 25 };
+      const l3 = Object.assign({}, b, { dep: l2.dep + l2.blk + 50 });
+      set(24, { d: 24, t: 'FLT', rep: p.rep, rel: l3.dep + l3.blk + 30, legs: [l1, l2, l3] });
+      shift(27, -40);
+    }
+    return a.sort((x, y) => x.d - y.d);
+  }
+  ovl(a0, a1, b0, b1) { return Math.max(0, Math.min(a1, b1) - Math.max(a0, b0)); }
+  nightMin(rep, rel) { // 01:00–05:59 TR = 22:00–02:59 UTC
+    let s = 0; for (let k = -1; k <= 32; k++) s += this.ovl(rep, rel, k * 1440 + 1320, k * 1440 + 1620); return s;
+  }
+  nightLeg(l) { // 00:00–04:59 TR = 21:00–01:59 UTC
+    for (let k = -1; k <= 32; k++) if (this.ovl(l.dep, l.dep + l.blk, k * 1440 + 1260, k * 1440 + 1560) > 0) return true; return false;
+  }
+  route(x) { return x.legs.length ? [x.legs[0].fr].concat(x.legs.map((l) => l.to)).join('–') : (x.t === 'SBY' ? 'Standby' : 'Off'); }
+  analyze(plan, act) {
+    const days = {};
+    plan.forEach((x) => { days[x.d] = days[x.d] || {}; days[x.d].p = x; });
+    act.forEach((x) => { days[x.d] = days[x.d] || {}; days[x.d].a = x; });
+    const rows = [];
+    const T = { paid: 0, planDuty: 0, night: 0, dutyN: 0, s: [0, 0, 0, 0], blk: 0, geceGun: 0, geceLeg: 0, otd: 0, c3: 0, c4: 0, c5: 0 };
+    Object.keys(days).map(Number).sort((a, b) => a - b).forEach((d) => {
+      const p = days[d].p, a = days[d].a;
+      const pF = p && p.t === 'FLT', aF = a && a.t === 'FLT';
+      if (pF) T.planDuty += p.rel - p.rep;
+      let kind = 'same', paid = 0, nightSrc = null;
+      if (pF && !aF) { kind = 'alindi'; }
+      else if (!pF && aF) { kind = p && p.t === 'SBY' ? 'sby' : 'off'; paid = a.rel - a.rep; nightSrc = a; }
+      else if (pF && aF) {
+        const pr = this.route(p), ar = this.route(a), pd = p.rel - p.rep, ad = a.rel - a.rep;
+        if (pr !== ar) { kind = 'divert'; paid = Math.max(pd, ad); nightSrc = ad >= pd ? a : p; }
+        else if (ad > pd) { kind = 'uzadi'; paid = ad; nightSrc = a; }
+        else if (ad < pd) { kind = 'erken'; paid = pd; nightSrc = p; }
+        else { kind = 'same'; paid = pd; nightSrc = p; }
+      } else { return; }
+      if (kind === 'off') T.otd++;
+      if (paid > 0) { T.paid += paid; T.dutyN++; T.night += this.nightMin(nightSrc.rep, nightSrc.rel); }
+      if (aF) {
+        let nl = 0;
+        a.legs.forEach((l) => { T.blk += l.blk; T.s[l.blk < 60 ? 0 : l.blk < 120 ? 1 : l.blk < 180 ? 2 : 3]++; if (this.nightLeg(l)) nl++; });
+        if (nl > 0) { T.geceGun++; T.geceLeg += (nl === 2 && a.legs.length === 2) ? 1 : nl; }
+        if (a.legs.length === 3) T.c3++; else if (a.legs.length === 4) T.c4++; else if (a.legs.length === 5) T.c5++;
+      }
+      rows.push({ d: d, kind: kind, p: p, a: a, paid: paid });
+    });
+    return { rows: rows, T: T };
+  }
+  hm(min) { const s = min < 0 ? '−' : ''; min = Math.abs(Math.round(min)); return s + Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0'); }
+  clock(abs) { const m = ((abs % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  // Kullanıcının 2026 aylık roster özeti (roster_2026_monthly.csv, 11.12.2026). Saatler ondalık.
+  summaries() {
+    // Kişisel roster özetleri bu sürümde yok: Ayarlar › Yedek › Yedekten geri yükle ile veri paketini yükle
+    return {};
+  }
+  // Bu ay için roster sürümlerinden hesaplanan veri (yoksa null → Ayarlar'daki elle veri)
+  // Bordro (duty bazlı final): SXS ve Eurowings duty, gece ve OTD'yi buradan alır
+  payroll(y, mm) {
+    const k = 'pay.' + this.ymKey(y, mm) + '.';
+    if (String(this.t(k + 'duty')).trim() === '' || !(this.n(k + 'duty') > 0)) return null;
+    const sector = this.n(k + 'sector'), rate = this.n('sxs.fo.otd') || 300;
+    return { duty: this.n(k + 'duty'), gece: this.n(k + 'gece'), sector: sector, otd: sector > 0 ? Math.floor(sector / rate) : 0,
+      net: String(this.t(k + 'net')).trim() !== '' ? this.n(k + 'net') : null, key: k,
+      otdEur: String(this.t(k + 'otdEur')).trim() !== '' ? this.n(k + 'otdEur') : null,
+      otdEurCpt: String(this.t(k + 'otdEurCpt')).trim() !== '' ? this.n(k + 'otdEurCpt') : null,
+      sekEur: String(this.t(k + 'sekEur')).trim() !== '' ? this.n(k + 'sekEur') : null,
+      digEur: String(this.t(k + 'digEur')).trim() !== '' ? this.n(k + 'digEur') : null };
+  }
+  rosterData(y, mm) {
+    const c = this.state.cfg;
+    y = y || c.year || 2026; mm = mm || c.month;
+    const B = this.rosterBase(y, mm), P = this.payroll(y, mm);
+    if (!P) return B;
+    const map = Object.assign({}, B.map || {}, { 'r.duty': this.hm(P.duty * 60), 'r.gece': this.hm(P.gece * 60), 'r.otd': String(P.otd) });
+    if (P.otdEur != null) map['r.otdEur'] = String(P.otdEur).replace('.', ',');
+    if (P.otdEurCpt != null) map['r.otdEurCpt'] = String(P.otdEurCpt).replace('.', ',');
+    if (P.sekEur != null) map['r.sekEur'] = String(P.sekEur).replace('.', ',');
+    if (P.digEur != null) map['r.digEur'] = String(P.digEur).replace('.', ',');
+    return Object.assign({}, B, { map: map, pay: P });
+  }
+  // ---- CrewLink "Schedule Summary" PDF → ay özeti (saatler UTC; TR = UTC+3)
+  parseRoster(lines) {
+    const MON = { january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11 };
+    const MS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    const TRAP = 'ADA ADB ADF AJI ASR AYT BAL BJV BZI CKZ DIY DLM DNZ EDO ERC ERZ ESB EZS GNY GZP GZT HTY IGD ISE IST KCM KFS KSY KYA MLX MQM MSR MZH NAV NKT NOP OGU SAW SFQ SXZ SZF TEQ TJK TZX USQ VAN VAS YEI YKO ONQ BDM GKD COV RZV AOE BGG'.split(' ');
+    let per = null, gen = null, day = null, duty = null;
+    const legs = [], duties = [], hotels = [];
+    let sb = 0;
+    const T = (d, hh, mm, plus) => d + (parseInt(hh, 10) * 60 + parseInt(mm, 10)) * 60000 + (plus ? 86400000 : 0);
+    lines.forEach((raw) => {
+      const L = String(raw).replace(/\s+/g, ' ').trim();
+      let m;
+      if ((m = /Schedule Summary, (\d{1,2}) - (\d{1,2}) ([A-Za-z]{3}) (\d{4})/.exec(L))) { per = { y: +m[4], mo: MS[m[3].toLowerCase()], d1: +m[1], d2: +m[2] }; return; }
+      if ((m = /Generated (\d{1,2}) ([A-Za-z]{3}) (\d{4}), (\d\d):(\d\d)/.exec(L))) { gen = Date.UTC(+m[3], MS[m[2].toLowerCase()], +m[1], +m[4], +m[5]); return; }
+      if ((m = /^[A-Za-z]{3}, (\d{1,2}) ([A-Za-z]+) (\d{4}) \(UTC\)/.exec(L))) { day = Date.UTC(+m[3], MON[m[2].toLowerCase()], +m[1]); return; }
+      if (day == null) return;
+      if (!(m = /^(.+?) (\d\d):(\d\d) - (\d\d):(\d\d)( \+1)? ([A-Z]{3})(?: - ([A-Z]{3}))?(.*)$/.exec(L))) return;
+      const name = m[1], a = T(day, m[2], m[3]), b0 = T(day, m[4], m[5], !!m[6]), b = b0 < a ? b0 + 86400000 : b0;
+      if (name === 'Report') { duty = { a: a, b: null, sb: false, legs: 0, day: day }; return; }
+      if (name === 'Release') { if (duty) { duty.b = b; duties.push(duty); duty = null; } return; }
+      if (/^Reserve/.test(name)) { sb += (b - a) / 3600000; if (duty) duty.sb = true; return; }
+      if (name === 'Hotel') { hotels.push({ day: day, st: m[7] }); return; }
+      if (m[8] && /^[A-Z0-9]{2}\d{1,4}[A-Z]?\b/.test(name)) {
+        const ftm = /Flight Time: (\d+):(\d\d)/.exec(m[9] || '');
+        const ft = ftm ? parseInt(ftm[1], 10) * 60 + parseInt(ftm[2], 10) : Math.round((b - a) / 60000);
+        const dh = /Deadhead|\(OAT\)|\bDH\b/i.test(name);
+        legs.push({ no: name.replace(/\s*\(.*\)\s*/, ''), from: m[7], to: m[8], dep: a, arr: b, ft: ft, dh: dh, day: day, rol: (m[9] || '').replace(/Flight Time:.*$/, '').trim() });
+        if (duty && !dh) duty.legs++;
+      }
+    });
+    if (!per) return null;
+    const inM = (t) => { const d = new Date(t); return d.getUTCFullYear() === per.y && d.getUTCMonth() === per.mo; };
+    const op = legs.filter((l) => !l.dh && inM(l.day));
+    const s = [0, 0, 0, 0];
+    op.forEach((l) => { s[l.ft < 60 ? 0 : l.ft < 120 ? 1 : l.ft < 180 ? 2 : 3]++; });
+    // Gece: kalkış ya da iniş TR 00:00–04:59; art arda (<12 sa) ya da gidiş-dönüş (<72 sa) tek gece
+    const trH = (t) => new Date(t + 3 * 3600000).getUTCHours();
+    let night = 0, last = null;
+    op.forEach((l) => {
+      if (!(trH(l.dep) < 5 || trH(l.arr) < 5)) return;
+      if (last && (l.dep - last.arr < 12 * 3600000 || (l.to === last.from && l.dep - last.arr < 72 * 3600000))) { last = l; return; }
+      night++; last = l;
+    });
+    const dd = duties.filter((d) => !d.sb && inM(d.day));
+    const dutyH = dd.reduce((x, d) => x + (d.b - d.a) / 3600000, 0) + sb / 4;
+    // Gece duty: TR 01:00–05:59 (UTC 22:00–03:00) içinde kalan süre
+    let nd = 0;
+    dd.forEach((d) => {
+      for (let k = d.day - 86400000; k <= d.b; k += 86400000) {
+        const w1 = k + 22 * 3600000, w2 = k + 27 * 3600000;
+        nd += Math.max(0, Math.min(d.b, w2) - Math.max(d.a, w1)) / 3600000;
+      }
+    });
+    const hm = hotels.filter((h) => inM(h.day));
+    const yi = hm.filter((h) => TRAP.indexOf(h.st) >= 0).length;
+    const end = Date.UTC(per.y, per.mo, per.d2, 23, 59), start = Date.UTC(per.y, per.mo, per.d1);
+    const mShort = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    const gd = gen ? new Date(gen) : null;
+    const kind = !gen ? 'Roster' : gen < start ? 'Taslak' : gen <= end ? 'Güncel roster' : 'Final roster';
+    const r3 = (x) => Math.round(x * 1000) / 1000;
+    return {
+      ym: per.y + '-' + String(per.mo + 1).padStart(2, '0'),
+      S: { s: s, legs: op.length, night: night, dh: legs.filter((l) => l.dh && inM(l.day)).length, duties: dd.length, duty: r3(dutyH), sbSaat: r3(sb), nightDuty: r3(nd),
+        blok: r3(op.reduce((x, l) => x + l.ft, 0) / 60), layYi: yi, layYd: hm.length - yi,
+        ver: kind + (gd ? ' · ' + gd.getUTCDate() + ' ' + mShort[gd.getUTCMonth()] : ''), gen: gen || 0,
+        list: legs.filter((l) => inM(l.day)).map((l) => [l.no, l.from, l.to, l.dep, l.arr, l.ft, l.dh ? 1 : 0, l.rol]) }
+    };
+  }
+  async loadPdfjs() {
+    if (this._pdfjs) return this._pdfjs;
+    const base = (typeof window !== 'undefined' && window.PILOT_PDFJS) || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/';
+    const lib = await import(/* @vite-ignore */ base + 'pdf.min.mjs');
+    lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+    this._pdfjs = lib;
+    return lib;
+  }
+  async pdfLines(file) {
+    const lib = await this.loadPdfjs();
+    const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const out = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      const tc = await (await doc.getPage(p)).getTextContent();
+      const rows = [];
+      tc.items.forEach((it) => {
+        if (!it.str || !it.str.trim()) return;
+        const y = it.transform[5];
+        let r = rows.find((q) => Math.abs(q.y - y) <= 2);
+        if (!r) { r = { y: y, its: [] }; rows.push(r); }
+        r.its.push({ x: it.transform[4], s: it.str });
+      });
+      rows.sort((a, b) => b.y - a.y).forEach((r) => out.push(r.its.sort((a, b) => a.x - b.x).map((i) => i.s).join(' ')));
+    }
+    return out;
+  }
+  async onRosterPdf(e) {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    if (e && e.target) e.target.value = '';
+    if (!f) return;
+    this.setState({ pdfMsg: 'Okunuyor…', pdfErr: false });
+    try {
+      const R = this.parseRoster(await this.pdfLines(f));
+      if (!R || !R.S.legs && !R.S.duties) throw new Error('Bu PDF’te CrewLink roster satırı bulunamadı.');
+      const ros = Object.assign({}, this.state.cfg.rosters || {});
+      const old = ros[R.ym];
+      if (old && old.gen && R.S.gen && R.S.gen < old.gen) throw new Error('Bu ay için daha yeni bir roster zaten yüklü (' + old.ver + ').');
+      ros[R.ym] = R.S;
+      const y = +R.ym.slice(0, 4), mo = +R.ym.slice(5);
+      this.setCfg({ rosters: ros, year: y, month: mo });
+      const S = R.S;
+      this.setState({ pdfErr: false, pdfMsg: S.ver + ' okundu: ' + S.legs + ' leg, ' + this.hm(S.blok * 60) + ' blok, ' + this.hm(S.duty * 60) + ' duty (SB ' + this.hm(S.sbSaat * 15) + ' dahil), ' + S.night + ' gece, ' + S.dh + ' deadhead, ' + (S.layYi + S.layYd) + ' yatı.' });
+    } catch (err) {
+      this.setState({ pdfErr: true, pdfMsg: 'Okunamadı: ' + (err && err.message ? err.message : err) });
+    }
+  }
+  rosterBase(y, mm) {
+    const c = this.state.cfg;
+    const isDemo = this.props.preview === 'rosterDemo' && y === 2026 && mm === 12;
+    const stage = isDemo ? (c.demoStage || 0) : 0;
+    if (!stage) {
+      const S = ((c.rosters || {})[this.ymKey(y, mm)]) || this.summaries()[this.ymKey(y, mm)];
+      if (!S) return { isDemo: isDemo, stage: 0 };
+      const H = (h) => this.hm(h * 60);
+      return { isDemo: isDemo, stage: 0, src: 'csv', S: S, map: {
+        'r.duty': H(S.duty), 'r.dutyN': S.duties == null ? '–' : String(S.duties), 'r.gece': H(S.nightDuty), 'r.blok': H(S.blok),
+        'r.s1': String(S.s[0]), 'r.s2': String(S.s[1]), 'r.s3': String(S.s[2]), 'r.s4': String(S.s[3]),
+        'r.geceGun': String(S.night), 'r.geceLeg': String(S.night),
+        'r.layYi': String(S.layYi || 0), 'r.layYd': String(S.layYd || 0)
+      } };
+    }
+    const plan = this.demoVersion(1), act = this.demoVersion(stage);
+    const R = this.analyze(plan, act);
+    const T = R.T;
+    const map = {
+      'r.duty': this.hm(T.paid), 'r.dutyN': String(T.dutyN), 'r.gece': this.hm(T.night), 'r.blok': this.hm(T.blk),
+      'r.s1': String(T.s[0]), 'r.s2': String(T.s[1]), 'r.s3': String(T.s[2]), 'r.s4': String(T.s[3]),
+      'r.geceGun': String(T.geceGun), 'r.geceLeg': String(T.geceLeg), 'r.otd': String(T.otd),
+      'r.c3': String(T.c3), 'r.c4': String(T.c4), 'r.c5': String(T.c5)
+    };
+    return { isDemo: isDemo, stage: stage, R: R, map: map };
+  }
+
+  renderVals() {
+    this.D = this.DEF();
+    const RS = this.rosterData();
+    this.RD = RS.map || null;
+    const st = this.state, cfg = st.cfg;
+    const CO = {
+      sxs: { name: 'SunExpress', c: '#FBBF24', cur: '€ · duty saati' },
+      aj: { name: 'AJet', c: '#38BDF8', cur: '₺ · leg başı' },
+      pg: { name: 'Pegasus', c: '#FB7185', cur: '₺ · leg başı' },
+      ew: { name: 'Eurowings', c: '#2DD4BF', cur: '€ · Almanya' },
+      fz: { name: 'flydubai', c: '#A78BFA', cur: 'AED · Dubai' }
+    };
+    const keys = ['sxs', 'pg', 'aj', 'ew', 'fz'];
+    const mine = cfg.company || this.props.demoCompany || null;
+    const months = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    const mShort = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+    const m = cfg.month, yr = cfg.year || 2026;
+    const sxsFoL = ['0–1', '2', '3', '4', '5+'], sxsCptL = ['0–3', '4–6', '7–10', '11–14', '15+'];
+    const fL = ['F1', 'F2', 'F3', 'F4'], cL = ['C1', 'C2', 'C3', 'C4'];
+    const ewFoL = ['1', '3', '5', '10', '14+'], ewCptL = ['1', '3', '5', '10', '15', '20', '23+'];
+    const lvlTxt = (co, rank) => co === 'sxs' ? (rank === 'fo' ? 'FO ' + sxsFoL[cfg.sxsFoK] : 'Kaptan ' + sxsCptL[cfg.sxsCptK]) + ' yıl'
+      : co === 'ew' ? (rank === 'fo' ? 'FO ' + ewFoL[cfg.ewFoK] : 'Kaptan ' + ewCptL[cfg.ewCptK]) + '. yıl'
+      : co === 'fz' ? (rank === 'fo' ? 'FO' : 'Kaptan') + ' · tek ücret'
+      : (rank === 'fo' ? 'FO ' + fL[cfg.fLvl] : 'Kaptan ' + cL[cfg.cLvl]);
+    const dot = (c, s) => 'width: ' + (s || 10) + 'px; height: ' + (s || 10) + 'px; border-radius: 50%; flex-shrink: 0; background: ' + c;
+    const go = (t) => () => this.setState({ tab: t });
+
+    const pickList = keys.map((k) => ({ name: CO[k].name, cur: CO[k].cur, dot: dot(CO[k].c, 14), pick: () => this.setCfg({ company: k }) }));
+    if (!mine) return { isPick: true, isApp: false, pickList: pickList };
+
+    const rank = st.rank, isCpt = rank === 'cpt', period = st.period;
+    const KE = this.kur('eur'), KA = this.kur('aed');
+    const yk = this.sxsYk(m);
+    const fmt0 = (x) => Math.round(x).toLocaleString('tr-TR');
+    const eur = (x) => fmt0(x) + ' €', aed = (x) => fmt0(x) + ' AED';
+    const compact = (x) => {
+      const a = Math.abs(x);
+      if (a >= 1e6) return (x / 1e6).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' mn ₺';
+      if (a >= 1e3) return Math.round(x / 1e3).toLocaleString('tr-TR') + ' bin ₺';
+      return Math.round(x) + ' ₺';
+    };
+    const eurY = {};
+    const native = (co, tl) => period === 'yil' ? (eurY[co] == null ? (eurY[co] = this.yearEur(co, rank)) : eurY[co]) > 0 ? eur(eurY[co]) + ' · aylık kurlarla' : '' : co === 'ew' ? eur(tl / KE.v) : co === 'fz' ? aed(tl / KA.v) : co === 'sxs' ? eur(tl / yk) : '';
+    const segSt = (on) => 'min-height: 40px; border: none; border-radius: 10px; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0 4px; ' + (on ? 'background: #EEF1F5; color: #101317' : 'background: transparent; color: #9AA4B2');
+    const pillSt = (on) => 'min-height: 42px; border: none; border-radius: 10px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0 2px; ' + (on ? 'background: #EEF1F5; color: #101317' : 'background: transparent; color: #9AA4B2');
+    const mkSeg = (opts, cur, fn) => opts.map((o) => ({ label: o[1], on: o[0] === cur ? 'true' : 'false', pick: () => fn(o[0]), style: segSt(o[0] === cur) }));
+    const rankSegs = mkSeg([['fo', 'FO'], ['cpt', 'Kaptan']], rank, (k) => this.setState({ rank: k }));
+    const rankSegsLong = mkSeg([['fo', 'First Officer'], ['cpt', 'Kaptan']], rank, (k) => this.setState({ rank: k }));
+    const periodSegs = mkSeg([['ay', 'Bu ay'], ['yil', 'Yıllık']], period, (k) => this.setState({ period: k }));
+    const yearSegs = [2024, 2025, 2026].map((y) => ({ label: String(y), on: y === yr ? 'true' : 'false', pick: () => this.setCfg({ year: y }), style: segSt(y === yr) }));
+    const keysV = keys.filter((k) => !this.hiddenCo(k));
+
+    // ---- değerler
+    const DM = this.dataMonths();
+    const yrLbl = DM.length ? yr + ' · ' + DM.length + ' ay' + (DM.length < 12 ? ' (' + mShort[DM[0] - 1] + '–' + mShort[DM[DM.length - 1] - 1] + ')' : '') : '12 ay';
+    const val = (k, r) => period === 'yil' ? this.year(k, r) : this.brut(k, r, m);
+    const myV = val(mine, rank);
+    // Kıyaslanacak şirketler: kendi şirketin hep dahil
+    const chosen = keysV.filter((k) => k === mine || (cfg.kiyasSet || keys).indexOf(k) >= 0);
+    const sorted = chosen.map((k) => ({ k: k, v: val(k, rank) }));
+    const byVal = sorted.filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+    const vmax = byVal[0].v;
+    const diffOf = (v) => {
+      const d = v - myV, p = Math.round(d / myV * 100);
+      return { txt: (d >= 0 ? '+' : '−') + compact(Math.abs(d)) + ' · ' + (d >= 0 ? '+' : '−') + '%' + Math.abs(p), up: d >= 0 };
+    };
+    const legsTot = [1, 2, 3, 4].reduce((s, i) => s + this.n('r.s' + i), 0);
+
+    const tagSt = (c) => 'font-size: 12px; font-weight: 600; border-radius: 999px; padding: 4px 10px; color: ' + c + '; background: #20252D';
+    const tagsOf = (k) => {
+      if (period === 'yil') return k === 'fz' ? [{ t: 'Vergisiz', st: tagSt('#4ADE80') }] : [];
+      const a = [];
+      if (k === 'aj' || k === 'pg') {
+        const L = this.legCo(k, rank, m);
+        if (L.f > 1) a.push({ t: 'Yüksek sezon ×' + this.t(k + '.sezon'), st: tagSt('#FBBF24') });
+        if (L.dbl > 1) a.push({ t: 'Çift maaş ayı', st: tagSt('#4ADE80') });
+      }
+      if (k === 'ew' && this.ew(rank, m).b13 > 0) a.push({ t: '13. maaş ayı', st: tagSt('#4ADE80') });
+      if (k === 'fz') a.push({ t: 'Vergisiz', st: tagSt('#4ADE80') });
+      return a;
+    };
+    const dRow = (k, v, strong) => ({
+      k: k, v: v, kSt: strong ? 'color: #EEF1F5; font-weight: 700' : 'color: #9AA4B2',
+      st: 'display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 11px 0; font-size: 14px; border-bottom: 1px solid #2A3039' + (strong ? '; font-weight: 700' : '')
+    });
+    const detailsOf = (k) => {
+      const a = [];
+      if (k === 'sxs') {
+        const S = this.sxs(rank, m);
+        a.push(dRow('Sabit maaş', eur(S.baz)), dRow('Duty ücreti · ' + this.t('r.duty'), eur(S.d1 + S.d2)), dRow('Gece duty · ' + this.t('r.gece'), eur(S.g)));
+        if (S.cyc + S.otd + S.six + S.lay > 0) a.push(dRow('Cycle, OTD, layover', eur(S.cyc + S.otd + S.six + S.lay)));
+        if (S.sek > 0) a.push(dRow('Sektör ve diğer (yatı vb.)', eur(S.sek)));
+        a.push(dRow('Toplam', eur(S.total), true), dRow('× ' + this.sxsYkTxt(m) + ' (şirket kuru)', this.tl(S.total * yk), true));
+      } else if (k === 'aj' || k === 'pg') {
+        const L = this.legCo(k, rank, m);
+        a.push(dRow('Sabit maaş · ' + fL[L.lvl] + (L.dbl > 1 ? ' (×2)' : ''), this.tl(L.baz)));
+        a.push(dRow(legsTot + ' leg ücreti' + (L.f > 1 ? ' (×' + this.t(k + '.sezon') + ')' : ''), this.tl(L.s[0] + L.s[1] + L.s[2] + L.s[3])));
+        a.push(dRow('Gece · ' + L.gCount + (k === 'aj' ? ' gün' : ' leg'), this.tl(L.g)));
+        if (L.lay > 0) a.push(dRow('Layover', this.tl(L.lay)));
+        a.push(dRow('Toplam', this.tl(L.total), true));
+      } else if (k === 'ew') {
+        const E = this.ew(rank, m);
+        a.push(dRow('Sabit maaş', eur(E.baz)), dRow('Fazla mesai · ' + E.over.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' sa', eur(E.ot)));
+        if (E.b13 > 0) a.push(dRow('13. maaş', eur(E.b13)));
+        if (E.harc > 0) a.push(dRow('Harcırah', eur(E.harc)));
+        a.push(dRow('Toplam', eur(E.total), true), dRow('₺ karşılığı · kur ' + KE.txt, this.tl(E.total * KE.v), true));
+        a.push(dRow('Almanya neti (tahmini)', eur(this.ewNetMonth(rank, m).net)));
+      } else if (k === 'fz') {
+        const F = this.fz(rank);
+        a.push(dRow('Sabit paket', aed(F.baz)), dRow('Uçuş ücreti · ' + this.t('r.blok') + ' blok', aed(F.ucus)));
+        a.push(dRow('Toplam', aed(F.total), true), dRow('₺ karşılığı · kur ' + KA.txt, this.tl(F.total * KA.v), true), dRow('Vergi', 'Yok (BAE)'));
+      }
+      if (period === 'yil') a.unshift(dRow('Döküm bu ayın; toplam ' + yrLbl + ' rosterından', ''));
+      return a;
+    };
+
+    // ---- KIYAS
+    const best = byVal[0];
+    const myPos = byVal.findIndex((x) => x.k === mine) + 1;
+    const rows = sorted.map((x, i) => {
+      const me = x.k === mine, open = st.openCo === x.k, df = diffOf(x.v), tg = tagsOf(x.k), nat = native(x.k, x.v);
+      if (!(x.v > 0)) return {
+        name: CO[x.k].name,
+        lvl: this.dataOnly(x.k) ? (period === 'yil' || !RS.S ? yr + ' için maaş hesabı yok, sadece veri' : 'Maaş yok · veri: ' + legsTot + ' leg · ' + this.t('r.blok') + ' blok') : 'Bu dönem için roster verisi yok',
+        dot: dot('#4B5360'), compact: this.dataOnly(x.k) ? 'Sadece veri' : 'Veri yok', native: '', nativeSt: 'display: none',
+        youSt: 'display: none', diff: '', diffSt: 'display: none', bar: 'display: block; width: 0', cardSt: 'background: #15191E; border-radius: 22px; overflow: clip; opacity: 0.7',
+        tags: [], tagWrap: 'display: none', open: false, exp: 'false', toggle: () => {}, det: []
+      };
+      return {
+        pos: String(i + 1), name: CO[x.k].name, lvl: lvlTxt(x.k, rank), dot: dot(CO[x.k].c),
+        compact: compact(x.v), native: nat,
+        nativeSt: nat ? 'display: block; font-size: 12px; color: #9AA4B2; margin-top: 2px' : 'display: none',
+        youSt: me ? 'font-size: 10px; font-weight: 800; letter-spacing: 0.6px; color: #101317; background: #EEF1F5; border-radius: 6px; padding: 2px 6px' : 'display: none',
+        diff: me ? 'Referans' : df.txt,
+        diffSt: 'font-size: 13px; font-weight: 700; white-space: nowrap; color: ' + (me ? '#9AA4B2' : df.up ? '#4ADE80' : '#FB923C'),
+        bar: 'display: block; height: 100%; border-radius: 4px; background: ' + CO[x.k].c + '; width: ' + (x.v / vmax * 100).toFixed(1) + '%',
+        cardSt: 'background: #191D23; border-radius: 22px; overflow: clip; ' + (me ? 'box-shadow: inset 0 0 0 2px #3A4250' : ''),
+        tags: tg, tagWrap: tg.length ? 'display: flex; flex-wrap: wrap; gap: 6px' : 'display: none',
+        open: open, exp: open ? 'true' : 'false',
+        toggle: () => this.setState({ openCo: open ? '' : x.k }),
+        det: detailsOf(x.k)
+      };
+    });
+    const perTxt = period === 'yil' ? yrLbl + ' toplamında' : 'bu ay';
+    const headline = chosen.length < 2
+      ? 'Kıyaslamak için yukarıdan en az bir şirket seç.'
+      : byVal.length < 2
+      ? 'Bu dönem sadece ' + CO[mine].name + ' maaşı hesaplanıyor: ' + perTxt + ' ' + compact(myV) + '. Diğerleri için yalnızca roster verisi var.'
+      : best.k === mine
+      ? 'En iyisi zaten ' + CO[mine].name + ': ' + perTxt + ' ' + compact(best.v) + '.'
+      : CO[best.k].name + ' ' + perTxt + ' ' + compact(best.v - myV) + ' daha fazla kazandırırdı.';
+    const kq = {
+      kicker: (isCpt ? 'KAPTAN' : 'FIRST OFFICER') + ' · ' + (period === 'yil' ? yrLbl.toLocaleUpperCase('tr-TR') : months[m - 1].toUpperCase() + ' ' + yr) + ' · BRÜT',
+      headline: headline,
+      foot: CO[mine].name + ' seçtiğin ' + chosen.length + ' şirket içinde kazançta ' + myPos + '. sırada. Hepsi vergi öncesi, ₺ olarak. Euro ' + (KE.own ? (KE.src === 'MB' ? 'MB' : 'senin girdiğin') : 'TCMB') + ' kuruyla, dirhem TCMB kuruyla çevrildi.' + (!RS.S && !RS.R ? ' Bu ay roster leg verisi yok: Pegasus, AJet ve flydubai Ayarlar’daki elle değerlerle hesaplandı.' : '') + (yr === 2024 ? ' 2024: Pegasus ve AJet o yılın tablolarıyla; SXS bordro saatleri, 2024 yarıyıl ücretleri ve şirket kuruyla (bordro tablosundaki aylık toplamlarla birebir). Eurowings ve flydubai 2024’te yok.' : yr < 2026 ? ' Dikkat: ' + yr + ' için SXS ücret oranları 2026 tablosundan; o yılın tablosu girilmedi.' : ''),
+      rows: rows,
+      chips: keysV.map((k) => {
+        const me = k === mine, on = chosen.indexOf(k) >= 0;
+        return {
+          label: CO[k].name + (me ? ' · sen' : ''), on: on ? 'true' : 'false',
+          aria: me ? CO[k].name + ', senin şirketin, hep dahil' : CO[k].name,
+          dot: dot(on ? CO[k].c : '#4B5360', 8),
+          pick: me ? () => {} : () => {
+            const cur = (cfg.kiyasSet || keys).filter((x) => x !== mine);
+            const next = cur.indexOf(k) >= 0 ? cur.filter((x) => x !== k) : cur.concat([k]);
+            this.setCfg({ kiyasSet: next });
+          },
+          st: 'min-height: 40px; display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 0 14px; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: ' + (me ? 'default' : 'pointer') + '; ' +
+            (me ? 'background: #EEF1F5; color: #101317; border: none' : on ? 'background: #262C35; color: #EEF1F5; border: 1px solid #4B5563' : 'background: transparent; color: #7D8794; border: 1px dashed #3A4250')
+        };
+      })
+    };
+
+    // ---- ÖZET
+    const myFo = this.brut(mine, 'fo', m), myCpt = this.brut(mine, 'cpt', m);
+    const myNow = this.brut(mine, rank, m);
+    const S0 = this.sxs(rank, m);
+    const kurN = KE.v;
+    const netVal = S0.total * yk - S0.total * kurN * 0.2;
+    const isForeign = mine === 'ew' || mine === 'fz';
+    const ozSorted = chosen.map((k) => ({ k: k, v: this.brut(k, 'fo', m) }));
+    const ozBest = ozSorted.slice().sort((a, b) => b.v - a.v)[0];
+    const myFoV = this.brut(mine, 'fo', m);
+    const oz = {
+      dot: dot(CO[mine].c),
+      label: CO[mine].name + ' · ' + months[m - 1] + ' ' + yr,
+      lvl: lvlTxt(mine, 'fo'),
+      main: isForeign ? native(mine, myFo) : this.tl(myFo),
+      sub: isForeign ? '≈ ' + this.tl(myFo) + ' · brüt' : mine === 'sxs' ? 'Brüt · ' + native('sxs', myFo) + ' × ' + this.sxsYkTxt(m) : 'Brüt',
+      showNet: mine === 'sxs',
+      net: this.tl(this.sxs('fo').total * yk - this.sxs('fo').total * kurN * 0.2),
+      kesTl: '−' + this.tl(this.sxs('fo').total * kurN * 0.2),
+      kesEur: '−' + this.e2(this.sxs('fo').total * kurN * 0.2 / (this.tcmb('eur').v || kurN)),
+      kesNot: '€ karşılığı güncel TCMB kuruyla (' + this.tcmb('eur').txt + ')',
+      otherLabel: 'Kaptan olsaydın',
+      otherVal: '+' + (isForeign ? native(mine, myCpt - myFo) : compact(myCpt - myFo)) + ' / ay',
+      headline: chosen.length < 2 ? 'Kıyas ekranından karşılaştırmak istediğin şirketleri seç.' : ozSorted.filter((x) => x.v > 0).length < 2 ? 'Bu dönem sadece ' + CO[mine].name + ' maaşı hesaplanıyor; diğerleri için yalnızca veri var.' : ozBest.k === mine ? 'Seçtiklerin içinde en iyisi zaten senin şirketin.' : 'FO olarak en çok ' + CO[ozBest.k].name + ' kazandırırdı: ' + compact(ozBest.v - myFoV) + ' fazla.',
+      rows: ozSorted.map((x, i) => {
+        const me = x.k === mine, d = x.v - myFoV;
+        return {
+          pos: String(i + 1), name: CO[x.k].name, dot: dot(x.v > 0 ? CO[x.k].c : '#4B5360'), compact: x.v > 0 ? compact(x.v) : 'Sadece veri',
+          diff: me ? 'Sen' : x.v > 0 ? (d >= 0 ? '+' : '−') + compact(Math.abs(d)) : '',
+          diffSt: 'display: block; font-size: 12px; font-weight: 600; color: ' + (me ? '#9AA4B2' : d >= 0 ? '#4ADE80' : '#FB923C'),
+          rowSt: 'display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 14px; background: ' + (me ? '#262C35' : '#20252D')
+        };
+      })
+    };
+    const tiles = [
+      { k: 'Duty', v: this.t('r.duty'), s: RS.pay ? 'bordrodan' : this.t('r.dutyN') + ' görev' },
+      { k: 'Blok', v: this.t('r.blok'), s: legsTot + ' leg' },
+      { k: 'Gece duty', v: this.t('r.gece'), s: '01:00–05:59 TR' },
+      { k: 'Gece', v: this.t('r.geceGun') + ' gün', s: this.t('r.geceLeg') + ' gece leg’i' }
+    ];
+    const chip = (txt, c) => ({ label: txt, style: 'font-size: 12px; font-weight: 600; border-radius: 999px; padding: 5px 10px; background: #20252D; color: ' + c });
+    const RS0 = RS.stage || 0;
+    const monthChips = [chip(RS.src === 'csv' ? 'Roster: aylık özet' : RS0 >= 4 ? 'Roster: final' : RS0 >= 2 ? 'Roster: güncel' : RS0 === 1 ? 'Roster: taslak' : 'Roster: elle', RS.src === 'csv' ? '#9DB3FF' : RS0 >= 4 ? '#4ADE80' : RS0 >= 1 ? '#9DB3FF' : '#9AA4B2'), chip('EUR/TL ' + KE.txt + ' (' + (KE.own ? KE.src : 'TCMB') + ')', KE.own ? '#C9D1DB' : '#9DB3FF')];
+    ['pg', 'aj'].forEach((k) => {
+      if (this.ints(k + '.sezonAy').indexOf(m) >= 0) monthChips.push(chip(CO[k].name + ' yüksek sezon', '#FBBF24'));
+      if (this.ints(k + '.cift').indexOf(m) >= 0) monthChips.push(chip(CO[k].name + ' çift maaş', '#4ADE80'));
+    });
+    if (m === Math.round(this.n('ew.ay13'))) monthChips.push(chip('Eurowings 13. maaş', '#4ADE80'));
+
+    // ---- MAAŞIM (SXS kesintili)
+    const pre = 'sxs.' + rank + '.';
+    const S = S0;
+    const ln = (k, v, kind) => ({
+      k: k, v: v, kSt: kind === 'total' ? 'color: #EEF1F5; font-weight: 700' : 'color: #9AA4B2',
+      st: 'display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 13px 0; font-size: 15px; border-bottom: 1px solid #252B33' +
+        (kind === 'total' ? '; font-weight: 700' : '') + (kind === 'neg' ? '; color: #FB923C' : '') + (kind === 'pos' ? '; color: #4ADE80' : '')
+    });
+    const e2 = (x) => this.e2(x);
+    const ntLines = [
+      ln('Sabit maaş', e2(S.baz)),
+      ln('Duty ilk 100 sa × ' + this.t(pre + 'd1'), e2(S.d1)),
+      ln('Duty 100 sa üstü × ' + this.t(pre + 'd2'), e2(S.d2)),
+      ln('Gece ' + this.t('r.gece') + ' × ' + this.t(pre + 'g'), e2(S.g)),
+      ln('Cycle · OTD · 6 gün · layover', e2(S.cyc + S.otd + S.six + S.lay)),
+      ...(S.sek > 0 ? [ln('Sektör ve diğer (yatı vb.)', e2(S.sek))] : []),
+      ln('EUR toplam', e2(S.total), 'total'),
+      ln('Brüt · × ' + this.sxsYkTxt(m), this.tl(S.total * yk)),
+      ln('Kesinti · × ' + KE.txt + ' × %20', '−' + this.tl(S.total * kurN * 0.2), 'neg'),
+      ln('Eline geçecek', this.tl(netVal), 'total')
+    ];
+    if (RS.pay && RS.pay.net != null && rank === 'fo') {
+      const df = netVal - RS.pay.net;
+      ntLines.push(ln('Bordroda yatan', this.tl(RS.pay.net)), ln('Fark (hesap − bordro)', (df >= 0 ? '+' : '−') + this.tl(Math.abs(df)), Math.abs(df) < 1000 ? 'pos' : 'neg'));
+    }
+    const nt = {
+      notSxs: mine !== 'sxs',
+      lvl: lvlTxt('sxs', rank),
+      kurText: KE.own ? KE.txt : '', kurPh: KE.txt,
+      kurLabel: mShort[m - 1] + ' ' + yr + ' EUR/TL',
+      kurNote: KE.own ? (KE.src === 'MB' ? 'MB kuru · değiştirebilirsin' : 'Bu ay için girdiğin kur') : 'Boş: TCMB ' + KE.tarih,
+      onKur: (e) => this.setTxt('kur.eur.' + this.ymKey(yr, m), e.target.value),
+      otd: this.n('r.otd'), otdRate: RS.pay ? this.t(pre + 'otd') + ' · bordrodan' : this.t(pre + 'otd'),
+      otdUp: RS.pay ? () => {} : () => this.setTxt('r.otd', String(this.n('r.otd') + 1)),
+      otdDown: RS.pay ? () => {} : () => this.setTxt('r.otd', String(Math.max(0, this.n('r.otd') - 1))),
+      lines: ntLines,
+      net: this.tl(netVal), reel: eur(netVal / kurN)
+    };
+    const EN = this.ewNetMonth(rank, m);
+    const ewOpen = !!st.ewOpen;
+    const ewNt = {
+      open: ewOpen, exp: ewOpen ? 'true' : 'false', chev: ewOpen ? '⌃' : '⌄',
+      toggle: () => this.setState({ ewOpen: !ewOpen }),
+      profile: lvlTxt('ew', rank) + ' · sınıf ' + EN.cls + ' · ' + (cfg.evli ? 'evli' : 'bekâr') + ', ' + this.t('tax.yas') + ' yaş, ' + this.t('tax.cocuk') + ' çocuk',
+      net: e2(EN.net) + ' ≈ ' + this.tl(EN.net * kurN),
+      lines: [
+        ln('Brüt (sabit + fazla mesai)', e2(EN.g)),
+        ln('Emeklilik + işsizlik', '−' + e2(EN.rv + EN.av), 'neg'),
+        ln('Sağlık + bakım', '−' + e2(EN.kv + EN.pv), 'neg'),
+        ln('Gelir vergisi', '−' + e2(EN.tax), 'neg'),
+        ln('Soli + kilise', '−' + e2(EN.soli + EN.church), 'neg'),
+        ln('Harcırah (vergisiz)', '+' + e2(EN.harc), 'pos'),
+        ln('Almanya neti', e2(EN.net), 'total'),
+        ln('₺ karşılığı · kur ' + KE.txt, this.tl(EN.net * kurN))
+      ]
+    };
+
+    // ---- BELGELER
+    const bg = { rows: [
+      { k: 'Roster ayı', v: months[m - 1] + ' ' + yr },
+      { k: 'Duty · görev', v: this.t('r.duty') + ' · ' + this.t('r.dutyN') },
+      { k: 'Blok', v: this.t('r.blok') },
+      { k: 'Leg S1–S4', v: [1, 2, 3, 4].map((i) => this.t('r.s' + i)).join(' · ') },
+      { k: 'EUR/TL', v: KE.txt + ' · ' + (KE.own ? KE.src : 'TCMB') }
+    ] };
+
+    // ---- AYARLAR
+    const mk = (labels, cur, fn) => labels.map((l, i) => ({ label: l, on: i === cur ? 'true' : 'false', pick: () => fn(i), style: pillSt(i === cur) }));
+    const grid = (n) => 'display: grid; grid-template-columns: repeat(' + n + ', minmax(0, 1fr)); gap: 2px; background: #20252D; border-radius: 14px; padding: 4px';
+    const pillGroups = [
+      { label: 'Şirketim', gridSt: grid(3), items: keys.map((k) => ({ label: CO[k].name, on: k === mine ? 'true' : 'false', pick: () => this.setCfg({ company: k }), style: pillSt(k === mine) })) },
+      { label: 'SunExpress FO · yıl', gridSt: grid(5), items: mk(sxsFoL, cfg.sxsFoK, (i) => this.setCfg({ sxsFoK: i })) },
+      { label: 'SunExpress Kaptan · yıl', gridSt: grid(5), items: mk(sxsCptL, cfg.sxsCptK, (i) => this.setCfg({ sxsCptK: i })) },
+      { label: 'Pegasus / AJet FO · F1 –300 · F2 –1500 · F3 –2500 · F4 2500+ sa', gridSt: grid(4), items: mk(fL, cfg.fLvl, (i) => this.setCfg({ fLvl: i })) },
+      { label: 'Pegasus / AJet Kaptan · C1 –1500 · C2 –2500 · C3 –3500 · C4 3500+ sa', gridSt: grid(4), items: mk(cL, cfg.cLvl, (i) => this.setCfg({ cLvl: i })) },
+      { label: 'Eurowings FO · yıl', gridSt: grid(5), items: mk(ewFoL, cfg.ewFoK, (i) => this.setCfg({ ewFoK: i })) },
+      { label: 'Eurowings Kaptan · yıl', gridSt: grid(7), items: mk(ewCptL, cfg.ewCptK, (i) => this.setCfg({ ewCptK: i })) }
+    ];
+    const taxPillGroups = [{ label: 'Medeni durum', gridSt: grid(2), items: mk(['Bekâr', 'Evli'], cfg.evli ? 1 : 0, (i) => this.setCfg({ evli: i === 1 })) }];
+    if (cfg.evli) taxPillGroups.push({ label: 'Vergi sınıfı', gridSt: grid(2), items: mk(['III · eş gelirsiz', 'IV · ikiniz çalışıyor'], cfg.sinif === 'IV' ? 1 : 0, (i) => this.setCfg({ sinif: i === 1 ? 'IV' : 'III' })) });
+    taxPillGroups.push({ label: 'Kilise vergisi', gridSt: grid(3), items: mk(['Yok', '%8', '%9'], cfg.church === 8 ? 1 : cfg.church === 9 ? 2 : 0, (i) => this.setCfg({ church: [0, 8, 9][i] })) });
+    const monthPills = mk(mShort, m - 1, (i) => this.setCfg({ month: i + 1 }));
+    const TC = this.tcmb('eur');
+    const tipPills = mk(['Döviz alış', 'Döviz satış'], TC.tip === 'satis' ? 1 : 0, (i) => this.setCfg({ tcmbTip: i === 1 ? 'satis' : 'alis' }));
+    const tcmbInfo = 'TCMB ' + TC.tarih + ' · EUR ' + TC.txt + ' · AED ' + this.tcmb('aed').txt;
+    const inSt = (changed, w) => 'width: ' + (w || 110) + 'px; flex-shrink: 0; box-sizing: border-box; min-height: 44px; background: #101317; border: 1px solid ' + (changed ? '#FBBF24' : '#2E3540') + '; border-radius: 12px; color: #EEF1F5; padding: 0 12px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; text-align: right';
+    const fld = (id, label, unit, wide) => ({
+      id: 'f-' + id.replace(/\./g, '-'), label: label + (unit ? ' (' + unit + ')' : ''), val: this.t(id),
+      on: (e) => this.setTxt(id, e.target.value),
+      style: inSt(cfg.txt[id] != null && cfg.txt[id] !== this.D[id] && id.indexOf('r.') !== 0 && id.indexOf('tax.') !== 0, wide ? 140 : 110)
+    });
+    const ky = st.kurYear || yr;
+    const kurRows = mShort.map((ms, i) => {
+      const eId = 'kur.eur.' + this.ymKey(ky, i + 1), has = String(this.t(eId)).trim() !== '';
+      const cur = ky === yr && i + 1 === m;
+      return {
+        label: months[i] + (cur ? ' · roster' : ''),
+        labelStyle: 'flex: 1; min-width: 0; font-size: 14px; ' + (cur ? 'color: #EEF1F5; font-weight: 700' : 'color: #C9D1DB'),
+        src: !has ? 'TCMB' : (cfg.txt[eId] != null && cfg.txt[eId] !== this.D[eId]) ? 'senin' : 'MB', srcStyle: 'font-size: 12px; font-weight: 600; color: ' + (!has ? '#9DB3FF' : (cfg.txt[eId] != null && cfg.txt[eId] !== this.D[eId]) ? '#FBBF24' : '#4ADE80'),
+        eId: 'k-e-' + ky + '-' + (i + 1), eVal: this.t(eId), onE: (e) => this.setTxt(eId, e.target.value), eSt: inSt(false, 110)
+      };
+    });
+    const rosterFields = [
+      fld('r.duty', 'Toplam duty', 'sa:dk'), fld('r.dutyN', 'Görev sayısı'), fld('r.blok', 'Blok saat', 'sa:dk'), fld('r.gece', 'Gece duty', 'sa:dk'),
+      fld('r.s1', 'S1 leg (<1 sa)'), fld('r.s2', 'S2 leg (1–1:59)'), fld('r.s3', 'S3 leg (2–2:59)'), fld('r.s4', 'S4 leg (3+ sa)'),
+      fld('r.geceGun', 'Gece uçuşlu gün (AJet)'), fld('r.geceLeg', 'Gece leg’i (Pegasus)'),
+      fld('r.c3', '3 leg’lik görev'), fld('r.c4', '4 leg’lik görev'), fld('r.c5', '5 leg’lik görev'),
+      fld('r.otd', 'Off to duty'), fld('r.six', '6 gün üst üste'),
+      fld('r.layYi', 'Yurtiçi layover'), fld('r.layKktc', 'KKTC layover'), fld('r.layYd', 'Yurtdışı layover'),
+      fld('r.ewSaat', 'Üs dışı saat (Eurowings)')
+    ];
+    const rosterFieldsShown = RS.map ? rosterFields.filter((f) => !Object.keys(RS.map).some((k) => 'f-' + k.replace(/\./g, '-') === f.id)) : rosterFields;
+    const taxFields = [fld('tax.yas', 'Yaş'), fld('tax.cocuk', 'Çocuk sayısı')];
+    const sxsF = [fld('sxs.yk', 'Şirket TL kuru (ay için girilmemişse)', '₺/€')];
+    sxsFoL.forEach((l, i) => sxsF.push(fld('sxs.fo.baz' + i, 'FO sabit · ' + l + ' yıl', '€')));
+    [['d1', 'duty ilk 100 sa', '€/sa'], ['d2', 'duty 100 sa üstü', '€/sa'], ['g', 'gece duty', '€/sa'], ['c3', 'cycle 3 leg', '€'], ['c4', 'cycle 4 leg', '€'], ['c5', 'cycle 5 leg', '€'], ['otd', 'off to duty', '€'], ['six', '6 gün üst üste', '€']].forEach((x) => sxsF.push(fld('sxs.fo.' + x[0], 'FO ' + x[1], x[2])));
+    sxsCptL.forEach((l, i) => sxsF.push(fld('sxs.cpt.baz' + i, 'Kaptan sabit · ' + l + ' yıl', '€')));
+    [['d1', 'duty ilk 100 sa', '€/sa'], ['d2', 'duty 100 sa üstü', '€/sa'], ['g', 'gece duty', '€/sa'], ['c3', 'cycle 3 leg', '€'], ['c4', 'cycle 4 leg', '€'], ['c5', 'cycle 5 leg', '€'], ['otd', 'off to duty', '€'], ['six', '6 gün üst üste', '€']].forEach((x) => sxsF.push(fld('sxs.cpt.' + x[0], 'Kaptan ' + x[1], x[2])));
+    sxsF.push(fld('sxs.layYi', 'Yurtiçi layover', '€'), fld('sxs.layYd', 'Yurtdışı layover', '€'));
+    const legF = (co, ydUnit, gText) => {
+      const a = [];
+      fL.forEach((l, i) => a.push(fld(co + '.fo.baz' + i, 'FO sabit · ' + l, '₺')));
+      cL.forEach((l, i) => a.push(fld(co + '.cpt.baz' + i, 'Kaptan sabit · ' + l, '₺')));
+      ['fo', 'cpt'].forEach((r) => {
+        const R = r === 'fo' ? 'FO' : 'Kaptan';
+        [1, 2, 3, 4].forEach((i) => a.push(fld(co + '.' + r + '.s' + i, R + ' S' + i + ' leg', '₺')));
+        a.push(fld(co + '.' + r + '.g', R + ' gece · ' + gText, '₺'));
+      });
+      a.push(fld(co + '.layYi', 'Yurtiçi layover', '₺'), fld(co + '.layKktc', 'KKTC layover', '₺'), fld(co + '.layYd', 'Yurtdışı layover', ydUnit));
+      a.push(fld(co + '.sezon', 'Yüksek sezon çarpanı', '×'), fld(co + '.sezonAy', 'Yüksek sezon ayları', '', true), fld(co + '.cift', 'Çift maaş ayları', '', true));
+      return a;
+    };
+    const ewF = [];
+    ewFoL.forEach((l, i) => ewF.push(fld('ew.fo.baz' + i, 'FO sabit · ' + l + '. yıl', '€/ay')));
+    ewCptL.forEach((l, i) => ewF.push(fld('ew.cpt.baz' + i, 'Kaptan sabit · ' + l + '. yıl', '€/ay')));
+    ewF.push(fld('ew.esik', 'Fazla mesai eşiği', 'sa'), fld('ew.f1', 'Mesai çarpanı 1–5. sa', '×'), fld('ew.f2', 'Mesai çarpanı 6–25. sa', '×'), fld('ew.f3', 'Mesai çarpanı 26. sa+', '×'),
+      fld('ew.harc', 'Harcırah', '€/sa'), fld('ew.ay13', '13. maaş ayı'), fld('ew.egitmen', 'Eğitmen eki', '€/ay'));
+    const deF = [
+      fld('de.rv', 'Emeklilik (RV)', '%'), fld('de.av', 'İşsizlik (AV)', '%'), fld('de.rvTavan', 'RV/AV tavanı', '€/yıl'),
+      fld('de.kv', 'Sağlık (KV) genel', '%'), fld('de.zusatz', 'Sağlık ek prim', '%'), fld('de.kvVergi', 'KV vergi indirimi oranı', '%'), fld('de.kvTavan', 'KV/PV tavanı', '€/yıl'),
+      fld('de.pv', 'Bakım (PV)', '%'), fld('de.pvCocuksuz', 'PV çocuksuz eki', '%'), fld('de.pvCocuk', 'PV indirimi / çocuk', '%'),
+      fld('de.wk', 'Çalışan götürü gideri', '€/yıl'), fld('de.sa', 'Özel gider götürüsü', '€/yıl'), fld('de.soli', 'Soli muafiyet sınırı', '€/yıl')
+    ];
+    const fzF = [fld('fz.fo.baz', 'FO sabit paket', 'AED'), fld('fz.fo.saat', 'FO uçuş ücreti / blok sa', 'AED'), fld('fz.cpt.baz', 'Kaptan sabit paket', 'AED'), fld('fz.cpt.saat', 'Kaptan uçuş ücreti / blok sa', 'AED')];
+    const groups = [
+      { k: 'sxs', title: 'SunExpress', hint: '€ · 01.01.2026', fields: sxsF },
+      { k: 'pg', title: 'Pegasus', hint: '₺ · 01.01.2026', fields: legF('pg', '€', 'leg başı') },
+      { k: 'aj', title: 'AJet', hint: '₺ · 01.07.2026', fields: legF('aj', 'USD', 'gün başı') },
+      { k: 'ew', title: 'Eurowings', hint: '€ · 2026', fields: ewF },
+      { k: 'fz', title: 'flydubai', hint: 'AED', fields: fzF },
+      { k: 'de', title: 'Almanya vergi 2026', hint: 'oranlar', fields: deF }
+    ];
+    const rateGroups = groups.map((g) => ({
+      title: g.title, hint: g.hint, open: st.open === g.k, exp: st.open === g.k ? 'true' : 'false',
+      dot: dot(CO[g.k] ? CO[g.k].c : '#6B7482', 9),
+      toggle: () => this.setState({ open: st.open === g.k ? '' : g.k }),
+      fields: g.fields
+    }));
+    const resetRates = () => {
+      const txt = {};
+      Object.keys(cfg.txt).forEach((k) => { if (k.indexOf('r.') === 0 || k.indexOf('kur.') === 0 || k.indexOf('tax.') === 0) txt[k] = cfg.txt[k]; });
+      this.setCfg({ txt: txt });
+    };
+    const secDef = {
+      sirket: CO[mine].name + ' · ' + lvlTxt(mine, 'fo'),
+      kur: months[m - 1] + ' ' + yr + ' · EUR/TL ' + KE.txt + ' (' + (KE.own ? KE.src : 'TCMB') + ')',
+      roster: (RS.src === 'csv' ? 'Aylık özetten · ' : RS.map ? 'Rosterdan · ' : 'Elle · ') + this.t('r.duty') + ' duty · ' + this.t('r.blok') + ' blok · ' + legsTot + ' leg',
+      vergi: (cfg.evli ? 'Evli · sınıf ' + cfg.sinif : 'Bekâr · sınıf I') + ' · ' + this.t('tax.yas') + ' yaş · ' + this.t('tax.cocuk') + ' çocuk',
+      ucret: '5 şirket ve Almanya vergisi · elle düzenlenir',
+      yedek: cfg.lastBackup ? 'Son yedek ' + cfg.lastBackup : 'Henüz yedek alınmadı'
+    };
+    const sec = {};
+    Object.keys(secDef).forEach((k) => {
+      const o = st.sec === k;
+      sec[k] = { sum: secDef[k], open: o, exp: o ? 'true' : 'false', chev: o ? '⌃' : '⌄', toggle: () => this.setState({ sec: o ? '' : k }) };
+    });
+
+
+    // ---- ROSTER sürümleri
+    const wdN = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+    const wd = (d) => wdN[new Date(Date.UTC(yr, m - 1, d)).getUTCDay()];
+    const stage = RS.stage || 0;
+    const isCsv = RS.src === 'csv';
+    const tagS = (c, bg) => 'display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 10px; color: ' + c + '; background: ' + bg;
+    const KIND = {
+      erken: ['Erken bitti', '#93C5FD', '#1C2A3E'], uzadi: ['Uzadı', '#FBBF24', '#2E2715'], sby: ['Standby’dan uçuş', '#C4B5FD', '#272238'],
+      off: ['Off’tan çağrıldı', '#FDBA74', '#2E2318'], alindi: ['Senden alındı', '#FCA5A5', '#2E1C1F'], divert: ['Divert', '#F9A8D4', '#2E1D29'], same: ['Plana uygun', '#9AA4B2', '#20252D']
+    };
+    const span = (x) => x ? this.clock(x.rep) + '–' + this.clock(x.rel) + ' UTC' : '';
+    const dur = (x) => x ? x.rel - x.rep : 0;
+    const changes = [], duties = [];
+    if (RS.R) {
+      RS.R.rows.forEach((r) => {
+        const K = KIND[r.kind], x = r.a || r.p;
+        if (r.kind !== 'same') {
+          let title = this.route(x), detail = '', eff = '', good = true;
+          if (r.kind === 'erken') { detail = 'Plan ' + span(r.p) + ' · gerçek bitiş ' + this.clock(r.a.rel); eff = 'Planlı süre ödenir: ' + this.hm(dur(r.p)) + ' (gerçek ' + this.hm(dur(r.a)) + ')'; }
+          if (r.kind === 'uzadi') { detail = 'Plan bitiş ' + this.clock(r.p.rel) + ' · gerçek ' + this.clock(r.a.rel); eff = '+' + this.hm(dur(r.a) - dur(r.p)) + ' · gerçek süre ödenir (' + this.hm(dur(r.a)) + ')'; }
+          if (r.kind === 'sby') { detail = 'Planda standby vardı · ' + span(r.a); eff = '+' + this.hm(dur(r.a)) + ' duty eklendi'; }
+          if (r.kind === 'off') { detail = 'Planda off vardı · ' + span(r.a); eff = '+' + this.hm(dur(r.a)) + ' duty · +1 off to duty'; }
+          if (r.kind === 'alindi') { title = this.route(r.p); detail = 'Planlıydı · ' + span(r.p); eff = '−' + this.hm(dur(r.p)) + ' · hesaba alınmadı'; good = false; }
+          if (r.kind === 'divert') { title = 'Plan ' + this.route(r.p) + ' → ' + this.route(r.a); detail = 'Gerçek ' + span(r.a) + ' · ' + r.a.legs.length + ' leg'; eff = 'Gerçek süre ödenir: ' + this.hm(dur(r.a)) + ' (+' + this.hm(dur(r.a) - dur(r.p)) + ')'; }
+          changes.push({ day: String(r.d), wd: wd(r.d), tag: K[0], tagSt: tagS(K[1], K[2]), title: title, detail: detail, effect: eff,
+            effSt: 'font-size: 13px; font-weight: 600; margin-top: 6px; color: ' + (good ? '#4ADE80' : '#FB923C') });
+        }
+        duties.push({ day: r.d + ' ' + wd(r.d), route: this.route(x), routeSt: 'font-size: 14px; font-weight: 600; ' + (r.kind === 'alindi' ? 'text-decoration: line-through; color: #6B7482' : ''),
+          times: span(x) + ' · ödenen ' + this.hm(r.paid), tag: K[0], tagSt: tagS(K[1], K[2]) });
+      });
+    }
+    const T0 = RS.R ? RS.R.T : null;
+    const setStage = (n) => () => this.setCfg({ demoStage: n });
+    const fileId = 'rosterPdf-' + this.uid;
+    const pickPdf = () => { const el = typeof document !== 'undefined' && document.getElementById(fileId); if (el) el.click(); };
+    const mPrev = () => this.setCfg(m === 1 ? { month: 12, year: yr - 1 } : { month: m - 1 });
+    const mNext = () => this.setCfg(m === 12 ? { month: 1, year: yr + 1 } : { month: m + 1 });
+    const stepDef = [
+      ['Taslak', stage >= 1 ? '1 ' + mShort[m - 1] : 'Ay başı'],
+      ['Güncel', stage >= 3 ? '2 sürüm · 20 ' + mShort[m - 1] : stage >= 2 ? '1 sürüm · 10 ' + mShort[m - 1] : 'Ay içinde'],
+      ['Final', stage >= 4 ? '31 ' + mShort[m - 1] : 'Ay sonu']
+    ];
+    const doneIdx = (RS.S && RS.S.ver && /^Taslak/.test(RS.S.ver)) ? 1 : (RS.S && RS.S.ver && /^Güncel/.test(RS.S.ver)) ? 2 : (RS.S && RS.S.ver && /^Final/.test(RS.S.ver)) ? 3 : (stage >= 4 ? 3 : stage >= 2 ? 2 : stage >= 1 ? 1 : 0);
+    const steps = stepDef.map((x, i) => {
+      const done = i < doneIdx, next = i === doneIdx;
+      return { label: x[0], sub: x[1], mark: done ? '✓' : String(i + 1),
+        boxSt: 'background: #20252D; border-radius: 16px; padding: 12px; ' + (next ? 'box-shadow: inset 0 0 0 2px #7C9CFF' : ''),
+        dotSt: 'width: 28px; height: 28px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; ' + (done ? 'background: #4ADE80; color: #0B1A10' : next ? 'background: #7C9CFF; color: #0B1220' : 'background: #2A3039; color: #9AA4B2') };
+    });
+    let action = () => {}, actionLabel = 'Roster PDF seç', hasSecond = false, second = () => {}, secondLabel = '', note = '';
+    if (RS.isDemo) {
+      if (stage === 0) { action = setStage(1); actionLabel = 'Ay başı taslağını yükle'; note = 'Ay başında şirketin yayınladığı planı yükle. Prototipte düğme sıradaki örnek sürümü yükler.'; }
+      if (stage === 1) { action = setStage(2); actionLabel = 'Güncel rosterı yükle'; hasSecond = true; second = setStage(4); secondLabel = 'Ay sonu final rosterı yükle'; note = 'Şu an taslağa göre tahmin. Ay içinde güncel rosterı yükledikçe gerçekleşen uçuşlar öğrenilir.'; }
+      if (stage === 2) { action = setStage(3); actionLabel = 'Güncel rosterı yükle'; hasSecond = true; second = setStage(4); secondLabel = 'Ay sonu final rosterı yükle'; note = 'Uçulan günler güncel rostera göre, kalan günler hâlâ plana göre.'; }
+      if (stage === 3) { action = setStage(4); actionLabel = 'Ay sonu final rosterı yükle'; note = 'Uçulan günler güncel rostera göre, kalan günler hâlâ plana göre.'; }
+      if (stage === 4) { action = setStage(0); actionLabel = 'Örneği baştan başlat'; note = 'Final roster kesin veri; bu ayın bütün hesapları buna göre.'; }
+    } else {
+      action = pickPdf; actionLabel = 'Roster PDF seç';
+      note = isCsv ? 'CrewLink’ten indirdiğin "Schedule Summary" PDF’ini seç: leg, blok, duty (planlı SB’nin 1/4’ü dahil), gece, deadhead ve yatı otomatik çıkar. Taslak, güncel ve final aynı aya yüklenebilir; en yeni basım geçerli olur.' : 'Bu ay için veri yok. CrewLink "Schedule Summary" PDF’ini seç ya da Ayarlar › Roster verisi’ne elle gir.';
+      if (RS.S && RS.S.ver) note = 'Bu ay ' + RS.S.ver + ' basımından hesaplanıyor' + (/^Final/.test(RS.S.ver) ? '.' : '; kalan günler plana göre.') + ' Daha yeni bir roster PDF’i seçersen onun yerine geçer.';
+    }
+    const srcTxt = isCsv ? (RS.S && RS.S.ver ? RS.S.ver + (/^Final/.test(RS.S.ver) ? ' · kesin' : ' · ay sonu değişebilir') : 'Aylık özet · senin verin') : stage >= 4 ? 'Final roster · kesin' : stage >= 2 ? 'Güncel roster · son ' + (stage >= 3 ? '20 ' : '10 ') + mShort[m - 1] : stage === 1 ? 'Taslak · tahmini' : 'Elle girilen veri';
+    const srcCol = isCsv ? '#9DB3FF' : stage >= 4 ? '#4ADE80' : stage >= 2 ? '#9DB3FF' : stage === 1 ? '#FBBF24' : '#9AA4B2';
+    const allOpen = !!st.allOpen;
+    const pk = 'pay.' + this.ymKey(yr, m) + '.';
+    const PY = RS.pay;
+    const pf = (id, label, unit) => ({ id: 'f-' + (pk + id).replace(/\./g, '-'), label: label + ' (' + unit + ')', val: this.t(pk + id), on: (e) => this.setTxt(pk + id, e.target.value), style: inSt(false, 130) });
+    let bdRows = [];
+    if (PY) {
+      const SF = this.sxs('fo'), myNet = SF.total * yk - SF.total * KE.v * 0.2;
+      bdRows = [
+        dRow('Ödenen duty', this.hm(PY.duty * 60) + (RS.S ? ' (roster ' + this.hm(RS.S.duty * 60) + ')' : '')),
+        dRow('Gece duty', this.hm(PY.gece * 60)),
+        dRow('Off to duty', PY.otdEur != null ? this.n0(PY.otdEur) + ' € (bordrodan)' : PY.otd + (PY.sector > 0 ? ' (' + this.n0(PY.sector) + ' € ÷ ' + this.t('sxs.fo.otd') + ')' : '')),
+        dRow('Uygulamanın hesabı (net)', this.tl(myNet), true)
+      ];
+      if (PY.net != null) {
+        const df = myNet - PY.net;
+        bdRows.push(dRow('Bordroda yatan', this.tl(PY.net), true), dRow('Fark', (df >= 0 ? '+' : '−') + this.tl(Math.abs(df))));
+      }
+    }
+    const bd = {
+      title: 'Bordro · ' + months[m - 1] + ' ' + yr,
+      status: PY ? 'Yüklendi' : 'Bekleniyor',
+      statusSt: 'font-size: 12px; font-weight: 700; border-radius: 999px; padding: 4px 10px; ' + (PY ? 'background: #16301F; color: #4ADE80' : 'background: #20252D; color: #9AA4B2'),
+      fields: [pf('duty', 'Duty Period', 'sa'), pf('gece', 'Night Period', 'sa'), pf('sector', 'Sector', '€'), pf('net', 'Yatan net', '₺')],
+      has: !!PY, rows: bdRows,
+      archYear: String(st.bdYear || yr),
+      archPrev: () => this.setState({ bdYear: (st.bdYear || yr) - 1 }),
+      archNext: () => this.setState({ bdYear: (st.bdYear || yr) + 1 }),
+      arch: mShort.map((ms, i) => {
+        const ay = st.bdYear || yr, has = !!this.payroll(ay, i + 1), cur = ay === yr && i + 1 === m;
+        return { label: ms, on: cur ? 'true' : 'false', aria: months[i] + ' ' + ay + (has ? ', bordro yüklü' : ', bordro yok'),
+          pick: () => this.setCfg({ month: i + 1, year: ay }),
+          st: 'min-height: 48px; border-radius: 12px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; ' +
+            (cur ? 'background: #EEF1F5; color: #101317; border: none' : has ? 'background: #16301F; color: #EEF1F5; border: none' : 'background: transparent; color: #7D8794; border: 1px dashed #3A4250'),
+          dot: 'width: 6px; height: 6px; border-radius: 3px; background: ' + (has ? '#4ADE80' : 'transparent') };
+      }),
+      archSum: (() => { const ay = st.bdYear || yr; let n = 0; for (let i = 1; i <= 12; i++) if (this.payroll(ay, i)) n++; return ay + ': ' + n + ' ay bordro yüklü'; })()
+    };
+    const rs = {
+      monthLabel: months[m - 1] + ' ' + yr, srcTxt: srcTxt, srcSt: 'font-size: 13px; font-weight: 600; margin-top: 2px; color: ' + srcCol,
+      prev: mPrev, next: mNext, isDemo: !!RS.isDemo, steps: steps,
+      fileId: fileId, onPdf: (e) => this.onRosterPdf(e), hasMsg: !!st.pdfMsg, msg: st.pdfMsg || '',
+      msgSt: 'margin: 12px 0 0; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; background: #20252D; color: ' + (st.pdfErr ? '#FB923C' : '#4ADE80'),
+      action: action, actionLabel: actionLabel, hasSecond: hasSecond, second: second, secondLabel: secondLabel, note: note,
+      hasData: !!RS.R, noData: !RS.R && !isCsv, hasSummary: isCsv,
+      sumTotals: isCsv ? [
+        { k: 'Duty · roster', v: this.hm(RS.S.duty * 60), s: RS.pay ? 'Ödemede bordro: ' + this.hm(RS.pay.duty * 60) : RS.S.duties + ' görev', sSt: 'font-size: 12px; margin-top: 2px; color: ' + (RS.pay ? '#FBBF24' : '#9AA4B2') },
+        { k: 'Gece duty · roster', v: this.hm(RS.S.nightDuty * 60), s: RS.pay ? 'Ödemede bordro: ' + this.hm(RS.pay.gece * 60) : '01:00–05:59 TR', sSt: 'font-size: 12px; margin-top: 2px; color: ' + (RS.pay ? '#FBBF24' : '#9AA4B2') },
+        { k: 'Leg', v: String(RS.S.legs), s: 'S1 ' + RS.S.s[0] + ' · S2 ' + RS.S.s[1] + ' · S3 ' + RS.S.s[2] + ' · S4 ' + RS.S.s[3], sSt: 'font-size: 12px; margin-top: 2px; color: #9AA4B2' },
+        { k: 'Blok', v: this.hm(RS.S.blok * 60), s: 'uçuş saati', sSt: 'font-size: 12px; margin-top: 2px; color: #9AA4B2' },
+        { k: 'Gece uçuşu', v: String(RS.S.night), s: 'gidiş-dönüş tek sayılır', sSt: 'font-size: 12px; margin-top: 2px; color: #9AA4B2' },
+        { k: 'Deadhead', v: String(RS.S.dh) + ' leg', s: 'hesaba alınmadı', sSt: 'font-size: 12px; margin-top: 2px; color: #9AA4B2' }
+      ] : [],
+      totalsNote: stage >= 4 ? 'Final rostera göre. Erken biten görevlerde planlı süre, uzayanlarda gerçek süre sayıldı.' : 'Uçulan günler gerçek, kalanlar plan. Erken bitende planlı, uzayanda gerçek süre sayılır.',
+      totals: T0 ? [
+        { k: 'Ödenen duty', v: this.hm(T0.paid), s: 'Plan ' + this.hm(T0.planDuty) + ' · ' + (T0.paid >= T0.planDuty ? '+' : '') + this.hm(T0.paid - T0.planDuty), sSt: 'font-size: 12px; margin-top: 2px; color: ' + (T0.paid >= T0.planDuty ? '#4ADE80' : '#FB923C') },
+        { k: 'Gece duty', v: this.hm(T0.night), s: '01:00–05:59 TR', sSt: 'font-size: 12px; margin-top: 2px; color: #9AA4B2' },
+        { k: 'Görev', v: String(T0.dutyN), s: T0.otd + ' off to duty', sSt: 'font-size: 12px; margin-top: 2px; color: #9AA4B2' },
+        { k: 'Leg', v: String(T0.s.reduce((a, b) => a + b, 0)), s: 'S1 ' + T0.s[0] + ' · S2 ' + T0.s[1] + ' · S3 ' + T0.s[2] + ' · S4 ' + T0.s[3], sSt: 'font-size: 12px; margin-top: 2px; color: #9AA4B2' },
+        { k: 'Blok', v: this.hm(T0.blk), s: 'gerçekleşen', sSt: 'font-size: 12px; margin-top: 2px; color: #9AA4B2' },
+        { k: 'Gece uçuşu', v: T0.geceGun + ' gün', s: T0.geceLeg + ' gece leg’i', sSt: 'font-size: 12px; margin-top: 2px; color: #9AA4B2' }
+      ] : [],
+      changes: changes,
+      changesNote: changes.length ? changes.length + ' görev plandan farklı' : 'Henüz plandan farklı bir şey yok.',
+      duties: duties, allOpen: allOpen, allExp: allOpen ? 'true' : 'false', allChev: allOpen ? '⌃' : '⌄',
+      allLabel: 'Tüm görevler (' + duties.length + ')', allToggle: () => this.setState({ allOpen: !allOpen }),
+      how: [
+        { n: '1', t: 'Ay başında taslak rosterı yükle. Uygulama ayın tahmini maaşını çıkarır.' },
+        { n: '2', t: 'Ay içinde güncel rosterı yükledikçe uçulan günleri öğrenir: senden alınan uçuş düşer, standby ya da off’tan gelen uçuş ve divert eklenir.' },
+        { n: '3', t: 'Ay sonunda final rosterı yükle; o ayın kesin verisi olur. SXS’te erken biten görev planlı süreden, uzayan görev gerçek süreden ödenir.' }
+      ]
+    };
+
+    // ---- başlık ve menü
+    const tab = st.tab;
+    const titles = {
+      ozet: [months[m - 1] + ' ' + yr, 'Bu ay'],
+      kiyas: ['Aynı roster, 5 şirket', 'Kıyas'],
+      maas: ['SunExpress · kesintili', 'Maaşım'],
+      belge: ['Taslak · güncel · final', 'Roster'],
+      ayar: ['Veriler ve ücretler', 'Ayarlar']
+    };
+    const icons = {
+      ozet: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+      kiyas: 'M5 20V10M12 20V4M19 20v-7',
+      maas: 'M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M16 14h2',
+      belge: 'M7 3h7l5 5v13H7zM14 3v5h5'
+    };
+    const nav = {};
+    [['ozet', 'Özet'], ['kiyas', 'Kıyas'], ['belge', 'Roster']].forEach((x) => {
+      const on = tab === x[0];
+      nav[x[0]] = {
+        go: go(x[0]), cur: on ? 'page' : 'false',
+        st: 'min-height: 56px; background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; color: ' + (on ? '#EEF1F5' : '#7D8794'),
+        pill: 'width: 56px; height: 30px; border-radius: 15px; display: flex; align-items: center; justify-content: center; background: ' + (on ? '#2A3140' : 'transparent')
+      };
+    });
+
+    return {
+      isPick: false, isApp: true, pickList: pickList,
+      subtitle: titles[tab][0], title: titles[tab][1],
+      gearStyle: 'flex-shrink: 0; width: 44px; height: 44px; border-radius: 22px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; ' + (tab === 'ayar' ? 'background: #EEF1F5; color: #101317' : 'background: #191D23; color: #C9D1DB'),
+      tOzet: tab === 'ozet', tKiyas: tab === 'kiyas', tMaas: tab === 'maas', tBelge: tab === 'belge', tAyar: tab === 'ayar',
+      goKiyas: go('kiyas'), goMaas: go('maas'), goBelge: go('belge'), goAyar: go('ayar'),
+      goRoster: () => this.setState({ tab: 'ayar', sec: 'roster' }),
+      nav: nav, monthName: months[m - 1],
+      rankSegs: rankSegs, rankSegsLong: rankSegsLong, periodSegs: periodSegs, yearSegs: yearSegs, showYears: period === 'yil',
+      oz: oz, tiles: tiles, monthChips: monthChips, kq: kq, nt: nt, ewNt: ewNt, bg: bg,
+      bk: { exp: () => this.exportBackup(), pick: () => { const el = typeof document !== 'undefined' && document.getElementById('backupFile-' + this.uid); if (el) el.click(); },
+        imp: (e) => this.importBackup(e), fileId: 'backupFile-' + this.uid, hasMsg: !!st.bkMsg, msg: st.bkMsg || '',
+        msgSt: 'margin: 0; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; background: #20252D; color: ' + (st.bkErr ? '#FB923C' : '#4ADE80') },
+      sec: sec, pillGroups: pillGroups, taxPillGroups: taxPillGroups, taxFields: taxFields, monthPills: monthPills,
+      yearLabel: String(yr), yearPrev: () => this.setCfg({ year: yr - 1 }), yearNext: () => this.setCfg({ year: yr + 1 }),
+      tcmbInfo: tcmbInfo, tipPills: tipPills,
+      kurRows: kurRows, kurYearLabel: String(ky), kurPrev: () => this.setState({ kurYear: ky - 1 }), kurNext: () => this.setState({ kurYear: ky + 1 }),
+      rosterFields: rosterFieldsShown, rateGroups: rateGroups, resetRates: resetRates,
+      rs: rs, bd: bd, rosterAuto: !!RS.map,
+      rosterAutoTxt: RS.pay ? 'Duty, gece ve OTD bu ay bordrodan; leg ve blok ' + (RS.src === 'csv' ? 'aylık özetten.' : 'rosterdan.') : RS.src === 'csv' ? 'Duty, gece, leg ve blok bu ay 2026 aylık özetinden geliyor.' : RS.map ? 'Duty, gece, leg, blok ve OTD bu ay roster dosyalarından hesaplanıyor (' + (RS.stage >= 4 ? 'final' : RS.stage >= 2 ? 'güncel' : 'taslak') + ').' : '',
+      rosterManualTxt: RS.map ? 'Rosterda olmayan kalemler:' : 'Bu ay için roster yüklenmedi; değerleri elle gir. Gece duty 01:00–05:59 TR.',
+    };
+  }
+}
+
+const tpl = document.getElementById('tpl').content;
+const root = document.getElementById('app');
+const get = (scope, path) => {
+  path = path.trim();
+  if (path === 'true') return true; if (path === 'false') return false;
+  if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+  let v = scope;
+  for (const k of path.split('.')) { if (v == null) return undefined; v = v[k]; }
+  return v;
+};
+const one = (s) => { const m = /^\s*\{\{([^}]*)\}\}\s*$/.exec(s); return m ? m[1] : null; };
+const interp = (s, scope) => s.replace(/\{\{([^}]*)\}\}/g, (_, p) => { const v = get(scope, p); return v == null ? '' : String(v); });
+const EV = { onclick: 'click', onchange: 'change', oninput: 'input' };
+function build(node, scope, out) {
+  for (const n of node.childNodes) {
+    if (n.nodeType === 3) { out.appendChild(document.createTextNode(n.data.indexOf('{{') >= 0 ? interp(n.data, scope) : n.data)); continue; }
+    if (n.nodeType !== 1) continue;
+    const tag = n.localName;
+    if (tag === 'sc-if') {
+      const v = get(scope, one(n.getAttribute('value')) || 'false');
+      if (v && v !== 'false') build(n, scope, out);
+      continue;
+    }
+    if (tag === 'sc-for') {
+      const list = get(scope, one(n.getAttribute('list')) || '') || [], as = n.getAttribute('as') || 'item';
+      list.forEach((it, i) => build(n, Object.assign(Object.create(scope), { [as]: it, $index: i }), out));
+      continue;
+    }
+    const el = n.cloneNode(false);
+    for (const a of Array.from(el.attributes)) {
+      const name = a.name.toLowerCase();
+      if (name.startsWith('hint-')) { el.removeAttribute(a.name); continue; }
+      if (EV[name]) {
+        el.removeAttribute(a.name);
+        const fn = get(scope, one(a.value) || '');
+        if (typeof fn === 'function') el.addEventListener(EV[name], fn);
+        continue;
+      }
+      if (a.value.indexOf('{{') >= 0) {
+        const val = interp(a.value, scope);
+        if (name === 'value' && 'value' in el) { el.setAttribute(a.name, val); el.value = val; } else el.setAttribute(a.name, val);
+      }
+    }
+    build(n, scope, el);
+    out.appendChild(el);
+  }
+}
+const app = new Component({});
+function render() {
+  const ae = document.activeElement, fid = ae && ae.id && root.contains(ae) ? ae.id : '';
+  let sel = null; try { if (fid && ae.selectionStart != null) sel = [ae.selectionStart, ae.selectionEnd]; } catch (e) {}
+  const frag = document.createDocumentFragment();
+  build(tpl, app.renderVals(), frag);
+  root.replaceChildren(frag);
+  if (fid) { const el = document.getElementById(fid); if (el) { el.focus({ preventScroll: true }); try { if (sel) el.setSelectionRange(sel[0], sel[1]); } catch (e) {} } }
+}
+let prevTab = null;
+const _rv = app.renderVals.bind(app);
+app.renderVals = () => { const v = _rv(); if (prevTab !== null && prevTab !== app.state.tab) queueMicrotask(() => window.scrollTo(0, 0)); prevTab = app.state.tab; return v; };
+render();
+if (app.componentDidMount) app.componentDidMount();
+// Çevrimdışı çalışma: yalnızca kendi adresinde (claude.ai önizlemesinde çalışmaz, sorun değil)
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+}
+</script>
+</body>
+</html>
