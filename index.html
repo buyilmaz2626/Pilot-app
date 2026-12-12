@@ -452,7 +452,93 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
 
         <!-- AYARLAR -->
         <sc-if value="{{tMain}}" hint-placeholder-val="{{ false }}">
-          <section style="background: #191D23; border-radius: 24px; padding: 28px 22px; text-align: center; color: #9AA4B2; font-size: 15px">Bu alan yakında dolacak.</section>
+          <div style="display: flex; flex-direction: column; gap: 16px">
+            <section style="{{mn.heroSt}}">
+              <div style="{{mn.orbSt}}"></div>
+              <div style="position: relative">
+                <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: rgba(255,255,255,0.82)">{{mn.date}}</div>
+                <div style="font-size: 34px; font-weight: 800; line-height: 1.1; color: #FFFFFF; margin-top: 8px">{{mn.greet}}</div>
+                <div style="font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 44px; line-height: 1.1; color: #FFFFFF">{{mn.name}}</div>
+              </div>
+              <svg viewBox="0 0 340 120" width="100%" height="120" aria-hidden="true" style="position: relative; display: block; margin-top: 14px">
+                <path d="M30 100 Q170 -10 310 100" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-dasharray="2 7" stroke-linecap="round"></path>
+                <circle cx="30" cy="100" r="5" fill="#FFFFFF"></circle>
+                <circle cx="310" cy="100" r="5" fill="none" stroke="#FFFFFF" stroke-width="2"></circle>
+                <circle cx="170" cy="45" r="7" fill="#FFFFFF"></circle>
+                <circle cx="170" cy="45" r="13" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"></circle>
+              </svg>
+              <div style="position: relative; display: flex; justify-content: space-between; padding: 0 6px 18px; font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: #FFFFFF">
+                <span>{{mn.from}}</span><span>{{mn.to}}</span>
+              </div>
+            </section>
+
+            <button onClick="{{mn.goRoster}}" style="margin-top: -44px; position: relative; width: calc(100% - 24px); align-self: center; min-height: 76px; background: #1A2233; border: 1px solid #263149; border-radius: 22px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 0 18px; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.35)">
+              <span style="width: 46px; height: 46px; border-radius: 14px; background: #263149; color: #9DB3FF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M8 3v4M16 3v4M4 10h16"></path></svg></span>
+              <span style="min-width: 0"><span style="display: block; font-size: 16px; font-weight: 700">{{mn.statTitle}}</span><span style="display: block; font-size: 13px; color: #9AA4B2; margin-top: 2px">{{mn.statSub}}</span></span>
+            </button>
+
+            <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px 0">
+              <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #7C9CFF">SIRADAKİ GÖREVLER</span>
+              <span style="font-size: 14px; color: #9AA4B2">{{mn.countTxt}}</span>
+            </div>
+
+            <sc-if value="{{mn.noDuty}}" hint-placeholder-val="{{ false }}">
+              <section style="background: #1A2233; border-radius: 22px; padding: 22px; color: #9AA4B2; font-size: 15px; text-align: center">Rosterda yaklaşan uçuş yok.</section>
+            </sc-if>
+
+            <sc-if value="{{mn.hasDuty}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; padding-bottom: 4px; margin: 0 -4px; padding-left: 4px; padding-right: 4px">
+                <sc-for list="{{mn.cards}}" as="cd" hint-placeholder-count="2">
+                  <article style="{{cd.st}}">
+                    <div style="font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #F59E0B">{{cd.kicker}}</div>
+                    <div style="display: flex; align-items: baseline; gap: 10px; margin-top: 4px">
+                      <span style="font-size: 24px; font-weight: 800">{{cd.no}}</span>
+                      <span style="font-size: 15px; color: #9AA4B2">{{cd.day}}</span>
+                      <span style="font-size: 12px; font-weight: 700; color: #FB923C">{{cd.dh}}</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-top: 16px">
+                      <span style="font-size: 34px; font-weight: 800; letter-spacing: -0.02em">{{cd.dep}}</span>
+                      <span style="position: relative; height: 34px; display: flex; align-items: center"><span style="flex: 1; border-top: 2px dashed #F59E0B"></span><span style="position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #F59E0B; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1A2233" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></span>
+                      <span style="font-size: 34px; font-weight: 800; letter-spacing: -0.02em; text-align: right">{{cd.arr}}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 2px; font-size: 15px; font-weight: 700; color: #C9D1DB">
+                      <span>{{cd.from}} <span style="font-weight: 400; font-size: 12px; color: #6B7482">{{cd.depL}}</span></span>
+                      <span><span style="font-weight: 400; font-size: 12px; color: #6B7482">{{cd.arrL}}</span> {{cd.to}}</span>
+                    </div>
+                    <div style="font-size: 11px; color: #6B7482; margin-top: 2px">Saatler UTC</div>
+                    <sc-if value="{{cd.hasMore}}" hint-placeholder-val="{{ false }}">
+                      <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px">
+                        <sc-for list="{{cd.more}}" as="ml" hint-placeholder-count="1">
+                          <div style="font-size: 13px; color: #C9D1DB; background: #222C40; border-radius: 10px; padding: 8px 10px">{{ml.t}}</div>
+                        </sc-for>
+                        <div style="font-size: 12px; color: #9AA4B2">{{cd.end}}</div>
+                      </div>
+                    </sc-if>
+                    <sc-if value="{{cd.hasWx}}" hint-placeholder-val="{{ false }}">
+                      <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px">
+                        <sc-for list="{{cd.wx}}" as="w" hint-placeholder-count="2">
+                          <div style="background: #222C40; border-radius: 14px; padding: 12px 14px">
+                            <div style="display: flex; align-items: center; gap: 10px">
+                              <span style="width: 34px; height: 34px; border-radius: 10px; background: #2B3852; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0">{{w.icon}}</span>
+                              <span style="min-width: 0; flex: 1">
+                                <span style="display: block; font-size: 12px; color: #9AA4B2">{{w.role}} · {{w.code}} {{w.icao}}</span>
+                                <span style="display: block; font-size: 15px; font-weight: 700">{{w.line}}</span>
+                              </span>
+                            </div>
+                            <div style="font-size: 12px; color: #9AA4B2; margin-top: 6px">{{w.sub}}</div>
+                            <sc-if value="{{w.hasMetar}}" hint-placeholder-val="{{ false }}">
+                              <div style="font-family: ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.45; color: #C9D1DB; margin-top: 6px; word-break: break-word">{{w.metar}}</div>
+                            </sc-if>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </article>
+                </sc-for>
+              </div>
+              <button onClick="{{mn.refreshWx}}" style="align-self: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: none; background: #20252D; color: #9AA4B2; font-family: Inter, sans-serif; font-size: 13px; cursor: pointer">Hava durumunu yenile</button>
+            </sc-if>
+          </div>
         </sc-if>
 
         <sc-if value="{{tLog}}" hint-placeholder-val="{{ false }}">
@@ -1048,6 +1134,7 @@ class Component extends DCLogic {
       // 2024 bordro: kaptan off-to-duty tutarı ve sektör ödemesi (€)
       
       
+      
       // Logbook: kâğıt defterdeki mevcut sayfa (3 satır) ve devreden toplamlar
       
       // 2024: gece yüksek sezonda ×1,5; Pegasus ve AJet ikramiyesi 1 baz maaş (2026 ile aynı)
@@ -1472,6 +1559,67 @@ class Component extends DCLogic {
     if (P.sekEur != null) map['r.sekEur'] = String(P.sekEur).replace('.', ',');
     if (P.digEur != null) map['r.digEur'] = String(P.digEur).replace('.', ',');
     return Object.assign({}, B, { map: map, pay: P });
+  }
+  // ================= MAIN (ana ekran) =================
+  allLegs() {
+    const out = [], seen = {};
+    const add = (S) => (S && S.list || []).forEach((l) => { const k = l[0] + '@' + l[3]; if (!seen[k]) { seen[k] = 1; out.push(l); } });
+    const sm = this.summaries();
+    Object.keys(sm).forEach((k) => add(sm[k]));
+    const ro = this.state.cfg.rosters || {};
+    Object.keys(ro).forEach((k) => add(ro[k]));
+    return out.sort((a, b) => a[3] - b[3]);
+  }
+  // Görevler: aynı gün içinde birbirine 6 saatten yakın bacaklar tek görev
+  upcomingDuties(now) {
+    const legs = this.allLegs().filter((l) => l[4] > now);
+    const duties = [];
+    legs.forEach((l) => {
+      const d = duties[duties.length - 1];
+      if (d && l[3] - d.legs[d.legs.length - 1][4] < 6 * 3600000) d.legs.push(l); else duties.push({ legs: [l] });
+    });
+    return duties;
+  }
+  // Anlık hava: Open-Meteo (ECMWF/ICON modelleri, anahtar gerektirmez); METAR mümkünse aviationweather.gov'dan
+  async loadWx(codes) {
+    const want = codes.filter((c) => c && this.apt(c));
+    const cache = this.state.wx || {}, now = Date.now();
+    const todo = want.filter((c) => !cache[c] || now - cache[c].at > 10 * 60000);
+    if (!todo.length || this._wxBusy) return;
+    this._wxBusy = true;
+    const res = Object.assign({}, cache);
+    await Promise.all(todo.map(async (c) => {
+      const a = this.apt(c);
+      const r = { at: now, ok: false };
+      try {
+        const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + a.lat + '&longitude=' + a.lon + '&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,cloud_cover,pressure_msl&wind_speed_unit=kn&timezone=UTC';
+        const j = await (await fetch(u)).json();
+        if (j && j.current) { r.ok = true; r.cur = j.current; }
+      } catch (e) {}
+      try {
+        const m = await fetch('https://aviationweather.gov/api/data/metar?ids=' + a.icao + '&format=raw&hours=1');
+        if (m.ok) { const t = (await m.text()).trim().split('\n')[0]; if (/^(METAR |SPECI )?[A-Z]{4} \d{6}Z/.test(t)) r.metar = t; }
+      } catch (e) {}
+      res[a.iata] = r;
+    }));
+    this._wxBusy = false;
+    this.setState({ wx: res });
+  }
+  wxText(code) {
+    const a = this.apt(code), w = a && (this.state.wx || {})[a.iata];
+    if (!w) return { line: 'Hava durumu yükleniyor…', sub: '', icon: '' };
+    if (!w.ok) return { line: typeof window !== 'undefined' && window.claude ? 'Hava durumu claude.ai önizlemesinde yüklenemiyor' : 'Hava durumu alınamadı', sub: typeof window !== 'undefined' && window.claude ? 'Uygulama adresinde (github.io) görünür.' : 'İnternet bağlantısını kontrol et.', icon: '' };
+    const c = w.cur, wc = c.weather_code;
+    const txt = wc === 0 ? 'Açık' : wc <= 2 ? 'Az bulutlu' : wc === 3 ? 'Kapalı' : wc <= 48 ? 'Sis' : wc <= 57 ? 'Çisenti' : wc <= 67 ? 'Yağmur' : wc <= 77 ? 'Kar' : wc <= 82 ? 'Sağanak' : wc <= 86 ? 'Kar sağanağı' : 'Oraj';
+    const icon = wc === 0 ? '☀' : wc <= 3 ? '☁' : wc <= 48 ? '≋' : wc <= 67 || (wc >= 80 && wc <= 82) ? '☂' : wc <= 86 ? '❄' : '⚡';
+    const dir = String(Math.round((c.wind_direction_10m || 0) / 10) * 10).padStart(3, '0');
+    const vis = c.visibility != null ? (c.visibility >= 10000 ? '10+ km' : (c.visibility / 1000).toFixed(1).replace('.', ',') + ' km') : '';
+    return {
+      icon: icon,
+      line: Math.round(c.temperature_2m) + '°C · ' + txt,
+      sub: 'Rüzgâr ' + dir + '°/' + Math.round(c.wind_speed_10m) + ' kt' + (c.wind_gusts_10m > c.wind_speed_10m + 9 ? ' G' + Math.round(c.wind_gusts_10m) : '') + (vis ? ' · Görüş ' + vis : '') + (c.pressure_msl ? ' · QNH ' + Math.round(c.pressure_msl) : ''),
+      metar: w.metar || ''
+    };
   }
   // ================= LOGBOOK =================
   // Havaalanları: IATA → [ICAO, enlem, boylam] (gece hesabı ve ICAO dönüşümü için)
@@ -2444,6 +2592,52 @@ class Component extends DCLogic {
       ]
     };
 
+
+    // ---- MAIN
+    const nowMs = Date.now(), hr = new Date().getHours();
+    const greet = hr < 5 ? 'İyi geceler' : hr < 11 ? 'Günaydın' : hr < 17 ? 'İyi günler' : hr < 22 ? 'İyi akşamlar' : 'İyi geceler';
+    const sky = hr >= 5 && hr < 8 ? ['#2B3A67', '#C0607A', '#F59E7B'] : hr >= 8 && hr < 16 ? ['#1F5FA8', '#4C93D6', '#A9D3F0'] : hr >= 16 && hr < 20 ? ['#3E3466', '#B4545A', '#F0A15A'] : ['#070B16', '#101B36', '#22305A'];
+    const night = !(hr >= 6 && hr < 19);
+    const dayN = ['PAZ', 'PZT', 'SAL', 'ÇAR', 'PER', 'CUM', 'CMT'], monN = ['OCA', 'ŞUB', 'MAR', 'NİS', 'MAY', 'HAZ', 'TEM', 'AĞU', 'EYL', 'EKİ', 'KAS', 'ARA'];
+    const dN = new Date();
+    const uhm = (ms) => { const x = new Date(ms); return String(x.getUTCHours()).padStart(2, '0') + ':' + String(x.getUTCMinutes()).padStart(2, '0'); };
+    const lhm = (ms) => { const x = new Date(ms); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); };
+    const dayLbl = (ms) => { const x = new Date(ms); const t0 = new Date(); t0.setHours(0, 0, 0, 0); const diff = Math.round((new Date(x.getFullYear(), x.getMonth(), x.getDate()) - t0) / 86400000); return (diff === 0 ? 'Bugün' : diff === 1 ? 'Yarın' : ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][x.getDay()]) + ' · ' + x.getDate() + ' ' + months[x.getMonth()].slice(0, 3); };
+    const mDuties = st.tab === 'main' ? this.upcomingDuties(nowMs) : [];
+    const D0 = mDuties[0];
+    if (st.tab === 'main' && mDuties.length) {
+      const codes = [];
+      mDuties.slice(0, 2).forEach((d) => { codes.push(d.legs[0][1], d.legs[0][2]); });
+      setTimeout(() => this.loadWx(codes), 0);
+    }
+    const wxRow = (code, role) => { const w = this.wxText(code), a = this.apt(code); return { code: a ? a.iata : code, icao: a ? a.icao : '', role: role, icon: w.icon, line: w.line, sub: w.sub, metar: w.metar || '', hasMetar: !!w.metar }; };
+    const mainV = {
+      date: dayN[dN.getDay()] + ' ' + dN.getDate() + ' ' + monN[dN.getMonth()],
+      greet: greet + ',', name: String(this.t('user.name') || '').trim() || 'kaptan',
+      heroSt: 'position: relative; overflow: hidden; border-radius: 28px; min-height: 300px; padding: 22px 22px 0; background: linear-gradient(180deg, ' + sky[0] + ' 0%, ' + sky[1] + ' 55%, ' + sky[2] + ' 100%)',
+      orbSt: 'position: absolute; left: 50%; bottom: -120px; width: 300px; height: 300px; margin-left: -150px; border-radius: 50%; background: ' + (night ? 'radial-gradient(circle at 50% 40%, #F4F1E8 0%, #D9D4C4 45%, rgba(217,212,196,0) 72%)' : 'radial-gradient(circle at 50% 45%, #FFF3C9 0%, #FFC46B 38%, rgba(255,160,80,0) 72%)') + '; opacity: ' + (night ? '0.55' : '0.95'),
+      from: D0 ? D0.legs[0][1] : 'ESB', to: D0 ? D0.legs[0][2] : '···',
+      hasDuty: !!D0, noDuty: !D0,
+      statTitle: RS.S && RS.S.ver ? 'Roster güncel' : 'Roster bekleniyor',
+      statSub: RS.S && RS.S.ver ? RS.S.ver + ' basımı' + (/^Final/.test(RS.S.ver) ? '' : ' · ay sonu değişebilir') : 'Roster PDF’ini yükle, görevlerin burada görünsün.',
+      goRoster: go('belge'),
+      countTxt: mDuties.length ? mDuties.length + ' görev' : '',
+      cards: mDuties.slice(0, 8).map((d, i) => {
+        const L0 = d.legs[0], Ln = d.legs[d.legs.length - 1];
+        return {
+          kicker: i === 0 ? 'SIRADAKİ GÖREV' : dayLbl(L0[3]).toLocaleUpperCase('tr-TR'),
+          no: L0[0].replace(/^([A-Z]{2})(\d)/, '$1 $2'), day: dayLbl(L0[3]),
+          dep: uhm(L0[3]), arr: uhm(L0[4]), depL: 'TR ' + lhm(L0[3]), arrL: 'TR ' + lhm(L0[4]),
+          from: L0[1], to: L0[2], dh: L0[6] ? 'DH' : '', isDh: !!L0[6],
+          more: d.legs.slice(1).map((l) => ({ t: (l[6] ? 'DH ' : '') + l[0] + ' · ' + l[1] + ' → ' + l[2] + ' · ' + uhm(l[3]) + '–' + uhm(l[4]) })),
+          hasMore: d.legs.length > 1,
+          end: d.legs.length > 1 ? 'Görev sonu ' + Ln[2] + ' ' + uhm(Ln[4]) + ' UTC' : '',
+          wx: i < 2 ? [wxRow(L0[1], 'Kalkış'), wxRow(L0[2], 'Varış')] : [], hasWx: i < 2,
+          st: 'scroll-snap-align: start; flex: 0 0 calc(100% - 28px); min-width: 0; background: #1A2233; border: 1px solid #263149; border-radius: 26px; padding: 20px; box-sizing: border-box'
+        };
+      }),
+      refreshWx: () => { const w = Object.assign({}, this.state.wx || {}); Object.keys(w).forEach((k) => { w[k] = Object.assign({}, w[k], { at: 0 }); }); this.setState({ wx: w }); }
+    };
     // ---- LOGBOOK
     const LB = this.lbGet(), DR = cfg.lbDraft || null;
     const lbIn = (on, auto) => 'width: 100%; min-height: 46px; box-sizing: border-box; background: #101317; border: 1px solid ' + (auto ? '#3B4C7A' : '#2A3038') + '; border-radius: 12px; color: ' + (auto ? '#9DB3FF' : '#EEF1F5') + '; font-family: Inter, sans-serif; font-size: 16px; padding: 0 12px';
@@ -2611,7 +2805,7 @@ class Component extends DCLogic {
     const tab = st.tab;
     const titles = {
       ozet: [months[m - 1] + ' ' + yr, 'Stat'],
-      main: ['Pilot App', 'Main'],
+      main: ['', ''],
       kiyas: ['Aynı roster, 5 şirket', 'Kıyas'],
       maas: ['SunExpress · kesintili', 'Maaşım'],
       belge: ['Taslak · güncel · final', 'Roster'],
@@ -2646,7 +2840,7 @@ class Component extends DCLogic {
       backLabel: tab === 'ayar' ? ({ log: 'Logbook', main: 'Main', kiyas: 'Kıyas', belge: 'Roster' }[st.back] || 'Stat') : 'Stat',
       goBack: () => this.setState({ tab: tab === 'ayar' ? (st.back || 'ozet') : 'ozet' }),
       ozRosterSub: RS.S && RS.S.ver ? RS.S.ver.replace(' roster', '') : RS.map ? 'Aylık özet' : 'PDF yükle',
-      lb: lbV,
+      lb: lbV, mn: mainV,
       lg: (() => { const L = (RS.S && RS.S.list) || []; return { label: months[m - 1] + ' uçuşları', val: L.length ? L.filter((x) => !x[6]).length + ' leg' + (L.some((x) => x[6]) ? ' · ' + L.filter((x) => x[6]).length + ' DH' : '') : 'PDF bekleniyor' }; })(),
       goRoster: () => this.setState({ tab: 'ayar', sec: 'roster' }),
       nav: nav, monthName: months[m - 1],
