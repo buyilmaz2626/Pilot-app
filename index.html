@@ -580,7 +580,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
                     </div>
                     <sc-for list="{{lb.fd.sws}}" as="w" hint-placeholder-count="2">
                       <button role="switch" aria-checked="{{w.on}}" onClick="{{w.tap}}" style="width: 100%; min-height: 56px; background: #20252D; border: none; border-radius: 14px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left">
-                        <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 700">{{w.label}}</span><span style="display: block; font-size: 12px; color: #9AA4B2">{{w.sub}} · {{w.state}}</span></span>
+                        <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 700">{{w.label}}</span></span>
                         <span style="{{w.track}}"><span style="{{w.knob}}"></span></span>
                       </button>
                     </sc-for>
@@ -667,9 +667,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
             <sc-if value="{{lb.hasStats}}" hint-placeholder-val="{{ false }}">
               <section style="background: #191D23; border-radius: 24px; padding: 18px">
                 <h2 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Uçuş datası · toplamlar</h2>
-                <sc-for list="{{lb.fdStats}}" as="fs" hint-placeholder-count="10">
+                <sc-for list="{{lb.fdStats}}" as="fs" hint-placeholder-count="7">
                   <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #252B33; font-size: 14px">
                     <span style="color: #9AA4B2">{{fs.k}}</span><span style="font-weight: 700; text-align: right">{{fs.v}}</span>
+                  </div>
+                </sc-for>
+              </section>
+              <section style="background: #191D23; border-radius: 24px; padding: 18px">
+                <h2 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Ortalama</h2>
+                <sc-for list="{{lb.fdAvg}}" as="fa" hint-placeholder-count="1">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid #252B33">
+                    <span style="font-size: 14px; color: #9AA4B2">{{fa.k}}<span style="display: block; font-size: 12px; color: #6B7482; margin-top: 2px">{{fa.s}} · simülatör hariç</span></span><span style="text-align: right; flex-shrink: 0"><span style="display: block; font-size: 26px; font-weight: 800">{{fa.v}}</span><span style="display: block; font-size: 13px; color: #9AA4B2">{{fa.b}}</span></span>
                   </div>
                 </sc-for>
               </section>
@@ -2463,23 +2471,24 @@ class Component extends DCLogic {
       track: 'flex-shrink: 0; width: 52px; height: 32px; border-radius: 16px; position: relative; transition: background 0.15s; background: ' + (FD[k] ? '#4ADE80' : '#3A414C'),
       knob: 'position: absolute; top: 3px; left: ' + (FD[k] ? '23px' : '3px') + '; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; transition: left 0.15s',
       state: FD[k] ? 'Evet' : 'Hayır' });
-    const allRows = (LB.rows || []).concat(...(LB.pages || []).map((p) => p.rows || [])).filter((r) => r.fd);
+    const allRows = (LB.rows || []).concat(...(LB.pages || []).map((p) => p.rows || [])).filter((r) => r.fd && !(r.fstd && !r.depT && !r.dep));
     const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
     const paxR = allRows.filter((r) => r.fd.paxA || r.fd.paxI), fuelR = allRows.filter((r) => r.fd.fuelL), nmR = allRows.filter((r) => r.fd.nm);
     const pct = (k) => allRows.length ? Math.round(allRows.filter((r) => r.fd[k]).length / allRows.length * 100) + '%' : '–';
     const cos = {};
     fuelR.forEach((r) => { const c = (r.fd.fuelCo || '').trim(); if (c) cos[c] = (cos[c] || 0) + 1; });
+    const cnt = (k) => allRows.filter((r) => r.fd[k]).length;
     const fdStats = [
       { k: 'Veri girilen uçuş', v: String(allRows.length) },
-      { k: 'Yolcu (toplam)', v: paxR.length ? this.fmtN(paxR.reduce((a, r) => a + this.num(r.fd.paxA), 0)) + ' + ' + this.fmtN(paxR.reduce((a, r) => a + this.num(r.fd.paxI), 0)) + ' bebek' : '–' },
-      { k: 'Yolcu (ortalama)', v: paxR.length ? this.fmtN(avg(paxR.map((r) => this.num(r.fd.paxA))), 1) : '–' },
-      { k: 'Alınan yakıt (toplam)', v: fuelR.length ? this.fmtN(fuelR.reduce((a, r) => a + this.num(r.fd.fuelKg), 0)) + ' kg' : '–' },
-      { k: 'Alınan yakıt (ortalama)', v: fuelR.length ? this.fmtN(avg(fuelR.map((r) => this.num(r.fd.fuelKg)))) + ' kg' : '–' },
-      { k: 'Uçulan mesafe (toplam)', v: nmR.length ? this.fmtN(nmR.reduce((a, r) => a + this.num(r.fd.nm), 0)) + ' NM' : '–' },
-      { k: 'Uçulan mesafe (ortalama)', v: nmR.length ? this.fmtN(avg(nmR.map((r) => this.num(r.fd.nm)))) + ' NM' : '–' },
-      { k: 'LOGON LIST temiz', v: pct('logon') },
-      { k: 'CPDLC bağlandı', v: pct('cpdlc') },
+      { k: 'Yolcu', v: paxR.length ? this.fmtN(paxR.reduce((a, r) => a + this.num(r.fd.paxA), 0)) + ' + ' + this.fmtN(paxR.reduce((a, r) => a + this.num(r.fd.paxI), 0)) + ' bebek' : '–' },
+      { k: 'Alınan yakıt', v: fuelR.length ? this.fmtN(fuelR.reduce((a, r) => a + this.num(r.fd.fuelKg), 0)) + ' kg' : '–' },
+      { k: 'Uçulan mesafe', v: nmR.length ? this.fmtN(nmR.reduce((a, r) => a + this.num(r.fd.nm), 0)) + ' NM' : '–' },
+      { k: 'LOGON LIST temiz', v: allRows.length ? cnt('logon') + ' / ' + allRows.length + ' uçuş' : '–' },
+      { k: 'CPDLC bağlandı', v: allRows.length ? cnt('cpdlc') + ' / ' + allRows.length + ' uçuş' : '–' },
       { k: 'Yakıt firması (en sık)', v: Object.keys(cos).length ? Object.keys(cos).sort((a, b) => cos[b] - cos[a]).slice(0, 2).map((c) => c + ' (' + cos[c] + ')').join(', ') : '–' }
+    ];
+    const fdAvg = [
+      { k: 'Yolcu / uçuş', v: paxR.length ? this.fmtN(avg(paxR.map((r) => this.num(r.fd.paxA))), 1) : '–', b: paxR.length ? '+ ' + this.fmtN(avg(paxR.map((r) => this.num(r.fd.paxI))), 1) + ' bebek' : '', s: paxR.length + ' uçuştan' }
     ];
     const fdV = {
       open: !!(DR && DR.fdOpen), toggle: () => this.lbFdOpen(), btn: DR && DR.fdOpen ? 'Uçuş datasını gizle' : (this.fdHas(FD) ? 'Uçuş datası (girildi)' : 'Uçuş datası ekle'),
@@ -2500,7 +2509,7 @@ class Component extends DCLogic {
       onCrew: (e) => this.onCrewPhoto(e)
     };
     const lbV = {
-      sheet: sheet, fd: fdV, fdStats: fdStats, hasStats: allRows.length > 0,
+      sheet: sheet, fd: fdV, fdStats: fdStats, fdAvg: fdAvg, hasStats: allRows.length > 0,
       pageLabel: 'Sayfa ' + (LB.pageNo || 1) + ' · ' + used + '/' + perPage + ' satır',
       full: used >= perPage, fullTxt: used >= perPage ? 'Sayfa doldu: toplamları deftere yaz, sonra yeni sayfaya geç.' : (perPage - used) + ' satır boş',
       totals: tRows,

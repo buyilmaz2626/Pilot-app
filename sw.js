@@ -1,5 +1,5 @@
-// Pilot App çevrimdışı önbellek — sürüm 200e867155
-const C = 'pilotapp-200e867155';
+// Pilot App çevrimdışı önbellek — sürüm f4908f3300
+const C = 'pilotapp-f4908f3300';
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs"];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(C).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== C).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
