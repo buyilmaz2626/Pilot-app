@@ -515,12 +515,20 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
                   </sc-for>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
-                  <sc-for list="{{lb.g3}}" as="f" hint-placeholder-count="4">
+                  <sc-for list="{{lb.g3}}" as="f" hint-placeholder-count="2">
                     <div style="min-width: 0">
                       <label for="{{f.id}}" style="display: block; font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">{{f.label}}</label>
                       <input id="{{f.id}}" inputmode="{{f.mode}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.on}}" autocomplete="off" style="{{f.st}}">
                     </div>
                   </sc-for>
+                </div>
+                <div>
+                  <div style="font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">İniş</div>
+                  <div role="group" aria-label="İniş" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; background: #101317; border-radius: 14px; padding: 4px">
+                    <sc-for list="{{lb.landSegs}}" as="sg" hint-placeholder-count="3">
+                      <button onClick="{{sg.pick}}" aria-pressed="{{sg.on}}" style="{{sg.style}}">{{sg.label}}</button>
+                    </sc-for>
+                  </div>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
                   <button onClick="{{lb.cancel}}" style="min-height: 52px; border: none; border-radius: 16px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: #20252D; color: #EEF1F5">Vazgeç</button>
@@ -532,20 +540,47 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
               </section>
             </sc-if>
 
-            <section style="background: #191D23; border-radius: 24px; padding: 18px">
-              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+            <section style="background: #191D23; border-radius: 24px; padding: 14px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 2px 4px 10px">
                 <h2 style="margin: 0; font-size: 18px; font-weight: 700">{{lb.pageLabel}}</h2>
                 <span style="font-size: 13px; color: #9AA4B2">{{lb.fullTxt}}</span>
               </div>
-              <div style="display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 0 8px; margin-top: 12px; font-size: 13px">
-                <span style="color: #6B7482; padding: 6px 0">Sütun</span><span style="color: #6B7482; text-align: right; padding: 6px 0">Page total</span><span style="color: #6B7482; text-align: right; padding: 6px 0">Previous</span><span style="color: #6B7482; text-align: right; padding: 6px 0">Total</span>
-                <sc-for list="{{lb.totals}}" as="tt" hint-placeholder-count="12">
-                  <span style="color: #C9D1DB; padding: 7px 0; border-top: 1px solid #252B33">{{tt.k}}</span>
-                  <span style="text-align: right; font-weight: 700; padding: 7px 0; border-top: 1px solid #252B33">{{tt.page}}</span>
-                  <span style="text-align: right; color: #9AA4B2; padding: 7px 0; border-top: 1px solid #252B33">{{tt.prev}}</span>
-                  <span style="text-align: right; font-weight: 700; color: #9DB3FF; padding: 7px 0; border-top: 1px solid #252B33">{{tt.total}}</span>
-                </sc-for>
+              <div style="overflow-x: auto; border-radius: 14px; background: #FAFAF7; -webkit-overflow-scrolling: touch">
+                <div style="display: flex; gap: 28px; width: max-content; padding: 14px; font-family: Inter, sans-serif">
+                  <div style="border-left: 1px solid #C9CCD1; border-top: 1px solid #C9CCD1">
+                    <div style="display: grid; grid-template-columns: {{lb.sheet.colsL}}; min-height: 34px"><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">DATE</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 2">AIRCRAFT</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 2">DEPARTURE</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 2">ARRIVAL</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 2">SINGLE PILOT TIME</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">MULTI PILOT TIME</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">TOTAL TIME</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">NAME PIC</div></div>
+                    <div style="display: grid; grid-template-columns: {{lb.sheet.colsL}}; min-height: 22px"><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1"></div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">TYPE</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">REGISTRATION</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">PLACE</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">TIME</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">PLACE</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">TIME</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">SE</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">ME</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1"></div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1"></div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1"></div></div>
+                    <sc-for list="{{lb.sheet.rows}}" as="sr" hint-placeholder-count="15">
+                      <div onClick="{{sr.edit}}" style="{{sr.L.st}}; cursor: pointer">
+                        <sc-for list="{{sr.L.cells}}" as="c" hint-placeholder-count="12"><div style="{{c.st}}">{{c.t}}</div></sc-for>
+                      </div>
+                    </sc-for>
+                    <sc-for list="{{lb.sheet.tot}}" as="tr" hint-placeholder-count="3">
+                      <div style="display: grid; grid-template-columns: {{lb.sheet.totColsL}}">
+                        <div style="box-sizing: border-box; height: 30px; display: flex; align-items: center; justify-content: flex-end; padding-right: 10px; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 11px; font-weight: 700; color: #5A6270">{{tr.lbl}}</div>
+                        <sc-for list="{{tr.L}}" as="c" hint-placeholder-count="4"><div style="{{c.st}}">{{c.t}}</div></sc-for>
+                        <div style="box-sizing: border-box; height: 30px; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1"></div>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="border-left: 1px solid #C9CCD1; border-top: 1px solid #C9CCD1">
+                    <div style="display: grid; grid-template-columns: {{lb.sheet.colsR}}; min-height: 34px"><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 2">LANDING</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 2">OPERATION CONDITION TIME</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 3">PILOT FUNCTION TIME</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">INSTRUCTOR</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 3">SYNTHETIC TRAINING DEVICES SESSION</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">REMARKS AND ENDORSEMENTS</div></div>
+                    <div style="display: grid; grid-template-columns: {{lb.sheet.colsR}}; min-height: 22px"><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">DAY</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">NIGHT</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">NIGHT</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">IFR</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">PIC</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">CO-PILOT</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">DUAL</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1"></div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">DATE</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">TYPE</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1">TIME OF SESSION</div><div style="box-sizing: border-box; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 10px; font-weight: 600; color: #5A6270; display: flex; align-items: center; justify-content: center; text-align: center; padding: 2px; line-height: 1.2; grid-column: span 1"></div></div>
+                    <sc-for list="{{lb.sheet.rows}}" as="sr" hint-placeholder-count="15">
+                      <div onClick="{{sr.edit}}" style="{{sr.R.st}}; cursor: pointer">
+                        <sc-for list="{{sr.R.cells}}" as="c" hint-placeholder-count="12"><div style="{{c.st}}">{{c.t}}</div></sc-for>
+                      </div>
+                    </sc-for>
+                    <sc-for list="{{lb.sheet.tot}}" as="tr" hint-placeholder-count="3">
+                      <div style="display: grid; grid-template-columns: {{lb.sheet.totColsR}}">
+                        <sc-for list="{{tr.R}}" as="c" hint-placeholder-count="11"><div style="{{c.st}}">{{c.t}}</div></sc-for>
+                        <div style="box-sizing: border-box; height: 30px; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1"></div>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
               </div>
+              <div style="font-size: 12px; color: #9AA4B2; padding: 8px 4px 0">Sağa kaydır: sağ sayfa. Satıra dokun: düzenle. {{lb.sheet.note}}</div>
               <button onClick="{{lb.newPage}}" style="margin-top: 14px; width: 100%; min-height: 52px; border: none; border-radius: 16px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: #20252D; color: #EEF1F5">{{lb.newPageLabel}}</button>
               <button onClick="{{lb.prevToggle}}" aria-expanded="{{lb.prevOpen}}" style="margin-top: 6px; width: 100%; min-height: 44px; background: none; border: none; color: #9AA4B2; font-family: Inter, sans-serif; font-size: 14px; cursor: pointer">Previous page total’i düzenle {{lb.prevChev}}</button>
               <sc-if value="{{lb.prevOpen}}" hint-placeholder-val="{{ false }}">
@@ -560,17 +595,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
               </sc-if>
             </section>
 
-            <sc-if value="{{lb.hasRows}}" hint-placeholder-val="{{ true }}">
-              <section style="background: #191D23; border-radius: 24px; padding: 8px">
-                <sc-for list="{{lb.rows}}" as="r" hint-placeholder-count="3">
-                  <button onClick="{{r.edit}}" style="width: 100%; background: none; border: none; border-radius: 16px; color: #EEF1F5; font-family: Inter, sans-serif; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 60px">
-                    <span style="width: 28px; height: 28px; border-radius: 14px; background: #20252D; color: #9AA4B2; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{r.n}}</span>
-                    <span style="min-width: 0; flex: 1"><span style="display: block; font-size: 15px; font-weight: 600">{{r.l1}}</span><span style="display: block; font-size: 12px; color: #9AA4B2; margin-top: 2px">{{r.l2}}</span></span>
-                    <span style="color: #6B7482; font-size: 18px">›</span>
-                  </button>
-                </sc-for>
-              </section>
-            </sc-if>
+
           </div>
         </sc-if>
 
@@ -1516,10 +1541,12 @@ class Component extends DCLogic {
     if (!d.type) miss.push('tip');
     if (!d.dep || !d.arr) miss.push('kalkış/varış');
     if (!d.depT || !d.arrT) miss.push('saatler');
+    if (!d.land) miss.push('iniş (gündüz / gece / yok)');
     if (miss.length) { this.setState({ lbErr: true, lbMsg: 'Kaydetmeden önce doldur: ' + miss.join(', ') + '.' }); return; }
     const lb = JSON.parse(JSON.stringify(this.lbGet()));
     const row = {};
     ['date', 'type', 'reg', 'dep', 'depT', 'arr', 'arrT', 'se', 'me', 'mp', 'tot', 'picName', 'ldD', 'ldN', 'night', 'ifr', 'pic', 'cop', 'dual', 'instr', 'fstd', 'rem'].forEach((k) => { row[k] = d[k] || ''; });
+    row.ldD = d.land === 'D' ? '1' : ''; row.ldN = d.land === 'N' ? '1' : '';
     if (d.acars) row.acars = d.acars;
     if (d.idx >= 0 && d.idx < lb.rows.length) lb.rows[d.idx] = row; else lb.rows.push(row);
     this.setCfg({ logbook: lb, lbDraft: null });
@@ -2249,14 +2276,54 @@ class Component extends DCLogic {
     const perPage = LB.perPage || 15, used = (LB.rows || []).length;
     const legs = DR ? this.rosterLegsOn(DR.date).filter((l) => !l[6]) : [];
     const hh = (ms) => { const x = new Date(ms); return String(x.getUTCHours()).padStart(2, '0') + ':' + String(x.getUTCMinutes()).padStart(2, '0'); };
+
+    // Defter görünümü (kâğıt sayfanın aynısı): sol ve sağ sayfa, 15 satır + toplamlar
+    const SHL = [['DATE', 96], ['TYPE', 58], ['REG', 74], ['PLACE', 58], ['TIME', 54], ['PLACE', 58], ['TIME', 54], ['SE', 54], ['ME', 54], ['MP', 64], ['TOTAL', 64], ['PIC', 104]];
+    const SHR = [['DAY', 44], ['NIGHT', 46], ['NIGHT', 64], ['IFR', 64], ['PIC', 64], ['CO-PILOT', 70], ['DUAL', 58], ['INSTR', 62], ['DATE', 62], ['TYPE', 56], ['TIME', 62], ['REMARKS', 150]];
+    const colsT = (C) => C.map((c) => c[1] + 'px').join(' ');
+    const ink = '#1F3A93';
+    const cell = (txt, w, extra) => ({ t: txt || '', st: 'box-sizing: border-box; height: 30px; display: flex; align-items: center; justify-content: center; border-right: 1px solid #C9CCD1; border-bottom: 1px solid #C9CCD1; font-size: 13px; color: ' + ink + '; white-space: nowrap; overflow: hidden; ' + (extra || '') });
+    const sheetRows = [];
+    const rowsAll = (LB.rows || []).map((r) => ({ r: r, draft: false }));
+    if (DR && !(DR.idx >= 0)) rowsAll.push({ r: Object.assign({}, DR, { ldD: DR.land === 'D' ? '1' : '', ldN: DR.land === 'N' ? '1' : '' }), draft: true });
+    for (let i = 0; i < perPage; i++) {
+      const it = rowsAll[i], r = it ? it.r : {}, bg = it && it.draft ? 'background: #FFF4C2;' : (DR && DR.idx === i ? 'background: #FFF4C2;' : '');
+      sheetRows.push({
+        edit: it && !it.draft ? () => { this.setState({ lbDelAsk: false, lbMsg: '' }); this.lbSetDraft(Object.assign({ man: { dep: 1, arr: 1, depT: 1, arrT: 1, mp: 1, tot: 1, night: 1, ifr: 1, cop: 1 } }, JSON.parse(JSON.stringify(r)), { idx: i, land: (parseInt(r.ldN, 10) || 0) > 0 ? 'N' : (parseInt(r.ldD, 10) || 0) > 0 ? 'D' : '0' })); } : () => {},
+        L: { st: 'display: grid; grid-template-columns: ' + colsT(SHL), cells: [r.date, r.type, r.reg, r.dep, r.depT, r.arr, r.arrT, r.se, r.me, r.mp, r.tot, r.picName].map((v) => cell(v, 0, bg)) },
+        R: { st: 'display: grid; grid-template-columns: ' + colsT(SHR), cells: [r.ldD, r.ldN, r.night, r.ifr, r.pic, r.cop, r.dual, r.instr, '', '', r.fstd, r.rem].map((v) => cell(v, 0, bg)) }
+      });
+    }
+    const PTd = this.lbSum(rowsAll.map((x) => x.r));
+    const fT = (k, v) => k === 'ldD' || k === 'ldN' ? String(v) : this.tot(v);
+    const pvN = (k) => k === 'ldD' || k === 'ldN' ? (parseInt(PV[k], 10) || 0) : this.mins(PV[k]);
+    const totRow = (lbl, getv) => ({
+      lbl: lbl,
+      L: ['se', 'me', 'mp', 'tot'].map((k) => cell(getv(k), 0, 'font-weight: 600')),
+      R: ['ldD', 'ldN', 'night', 'ifr', 'pic', 'cop', 'dual', 'instr', '', '', 'fstd'].map((k) => cell(k ? getv(k) : '', 0, 'font-weight: 600'))
+    });
+    const sheetTot = [
+      totRow('PAGE TOTAL', (k) => PTd[k] ? fT(k, PTd[k]) : ''),
+      totRow('PREVIOUS PAGE TOTAL', (k) => PV[k] ? fT(k, pvN(k)) : ''),
+      totRow('TOTAL', (k) => PV[k] || PTd[k] ? fT(k, pvN(k) + PTd[k]) : '')
+    ];
+    const sheet = {
+      rows: sheetRows, tot: sheetTot,
+      colsL: colsT(SHL), colsR: colsT(SHR),
+      totColsL: (SHL.slice(0, 7).reduce((a, c) => a + c[1], 0)) + 'px ' + SHL.slice(7, 11).map((c) => c[1] + 'px').join(' ') + ' ' + SHL[11][1] + 'px',
+      totColsR: SHR.slice(0, 11).map((c) => c[1] + 'px').join(' ') + ' ' + SHR[11][1] + 'px',
+      hasDraft: !!DR,
+      note: DR ? 'Sarı satır kaydetmeden önceki öneri.' : ''
+    };
     const lbV = {
+      sheet: sheet,
       pageLabel: 'Sayfa ' + (LB.pageNo || 1) + ' · ' + used + '/' + perPage + ' satır',
       full: used >= perPage, fullTxt: used >= perPage ? 'Sayfa doldu: toplamları deftere yaz, sonra yeni sayfaya geç.' : (perPage - used) + ' satır boş',
       totals: tRows,
       rows: (LB.rows || []).map((r, i) => ({
         n: String(i + 1), l1: r.date.slice(0, 5) + ' · ' + r.dep + ' ' + r.depT + ' → ' + r.arr + ' ' + r.arrT,
         l2: [r.type, r.reg, r.picName].filter(Boolean).join(' · ') + (r.type || r.reg || r.picName ? ' · ' : '') + 'Total ' + (r.tot || '–') + (r.night ? ' · Night ' + r.night : ''),
-        edit: () => { this.setState({ lbDelAsk: false, lbMsg: '' }); this.lbSetDraft(Object.assign({ man: { dep: 1, arr: 1, depT: 1, arrT: 1, mp: 1, tot: 1, night: 1, ifr: 1, cop: 1 } }, JSON.parse(JSON.stringify(r)), { idx: i })); }
+        edit: () => { this.setState({ lbDelAsk: false, lbMsg: '' }); this.lbSetDraft(Object.assign({ man: { dep: 1, arr: 1, depT: 1, arrT: 1, mp: 1, tot: 1, night: 1, ifr: 1, cop: 1 } }, JSON.parse(JSON.stringify(r)), { idx: i, land: (parseInt(r.ldN, 10) || 0) > 0 ? 'N' : (parseInt(r.ldD, 10) || 0) > 0 ? 'D' : '0' })); }
       })),
       hasRows: used > 0,
       photoId: 'lbPhoto-' + this.uid,
@@ -2277,7 +2344,8 @@ class Component extends DCLogic {
       typeSegs: ['B38M', 'B738'].map((tp) => ({ label: tp, on: DR && DR.type === tp ? 'true' : 'false', pick: () => this.lbField('type', tp), style: segSt(!!(DR && DR.type === tp)) })),
       g1: [lbF('date', 'Tarih', 'numeric', 'GG.AA.YYYY'), lbF('reg', 'Tescil', 'text', 'TC-…'), lbF('dep', 'Kalkış', 'text', 'ICAO'), lbF('depT', 'Kalkış saati (UTC)', 'numeric', 'SSDD'), lbF('arr', 'Varış', 'text', 'ICAO'), lbF('arrT', 'Varış saati (UTC)', 'numeric', 'SSDD')],
       g2: [lbF('mp', 'Multi pilot', 'numeric'), lbF('tot', 'Total', 'numeric'), lbF('night', 'Night', 'numeric'), lbF('ifr', 'IFR', 'numeric'), lbF('cop', 'Co-pilot', 'numeric'), lbF('pic', 'PIC', 'numeric'), lbF('dual', 'Dual', 'numeric'), lbF('se', 'SE', 'numeric'), lbF('me', 'ME', 'numeric')],
-      g3: [lbF('picName', 'PIC adı', 'text'), lbF('ldD', 'Landing gündüz', 'numeric'), lbF('ldN', 'Landing gece', 'numeric'), lbF('rem', 'Remarks', 'text')],
+      g3: [lbF('picName', 'PIC adı', 'text'), lbF('rem', 'Remarks', 'text')],
+      landSegs: [['D', 'Gündüz'], ['N', 'Gece'], ['0', 'Yok']].map((x) => ({ label: x[1], on: DR && DR.land === x[0] ? 'true' : 'false', pick: () => this.lbField('land', x[0]), style: segSt(!!(DR && DR.land === x[0])) })),
       regList: regs.map((x) => ({ v: x })), picList: pics.map((x) => ({ v: x })),
       regListId: 'lbRegs-' + this.uid, picListId: 'lbPics-' + this.uid,
       save: () => this.lbSaveDraft(),
