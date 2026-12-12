@@ -457,8 +457,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
               <div style="{{mn.orbSt}}"></div>
               <div style="position: relative">
                 <div style="font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: rgba(255,255,255,0.82)">{{mn.date}}</div>
-                <div style="font-size: 34px; font-weight: 800; line-height: 1.1; color: #FFFFFF; margin-top: 8px">{{mn.greet}}</div>
-                <div style="font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 44px; line-height: 1.1; color: #FFFFFF">{{mn.name}}</div>
+                <div style="margin-top: 10px"><div style="{{mn.greetSt}}">{{mn.greet}}</div><div style="{{mn.greetSt}}">{{mn.name}}</div></div>
               </div>
               <svg viewBox="0 0 340 120" width="100%" height="120" aria-hidden="true" style="position: relative; display: block; margin-top: 14px">
                 <path d="M30 100 Q170 -10 310 100" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-dasharray="2 7" stroke-linecap="round"></path>
@@ -472,10 +471,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
               </div>
             </section>
 
-            <button onClick="{{mn.goRoster}}" style="margin-top: -44px; position: relative; width: calc(100% - 24px); align-self: center; min-height: 76px; background: #1A2233; border: 1px solid #263149; border-radius: 22px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 0 18px; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.35)">
-              <span style="width: 46px; height: 46px; border-radius: 14px; background: #263149; color: #9DB3FF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M8 3v4M16 3v4M4 10h16"></path></svg></span>
-              <span style="min-width: 0"><span style="display: block; font-size: 16px; font-weight: 700">{{mn.statTitle}}</span><span style="display: block; font-size: 13px; color: #9AA4B2; margin-top: 2px">{{mn.statSub}}</span></span>
-            </button>
 
             <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px 0">
               <span style="font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #7C9CFF">SIRADAKİ GÖREVLER</span>
@@ -1001,7 +996,7 @@ class Component extends DCLogic {
     const tabMap = { net: 'ozet', maas: 'ozet', kaptan: 'kiyas' };
     const cfg0 = this.load();
     if (props.preview === 'rosterDemo' && !cfg0.demoStage) Object.assign(cfg0, { month: 12, year: 2026, demoStage: 4 });
-    this.state = { tab: tabMap[props.startTab] || props.startTab || 'ozet', rank: props.startRank || 'fo', period: 'ay', openCo: '', sec: props.startSec || 'sirket', open: '', ewOpen: false, allOpen: false, kurYear: 0, cfg: cfg0 };
+    this.state = { tab: tabMap[props.startTab] || props.startTab || 'main', rank: props.startRank || 'fo', period: 'ay', openCo: '', sec: props.startSec || 'sirket', open: '', ewOpen: false, allOpen: false, kurYear: 0, cfg: cfg0 };
     this.onExt = this.onExt.bind(this);
   }
   defaults() {
@@ -2612,8 +2607,9 @@ class Component extends DCLogic {
     }
     const wxRow = (code, role) => { const w = this.wxText(code), a = this.apt(code); return { code: a ? a.iata : code, icao: a ? a.icao : '', role: role, icon: w.icon, line: w.line, sub: w.sub, metar: w.metar || '', hasMetar: !!w.metar }; };
     const mainV = {
-      date: dayN[dN.getDay()] + ' ' + dN.getDate() + ' ' + monN[dN.getMonth()],
+      date: String(dN.getDate()).padStart(2, '0') + '.' + String(dN.getMonth() + 1).padStart(2, '0') + '.' + dN.getFullYear(),
       greet: greet + ',', name: String(this.t('user.name') || '').trim() || 'kaptan',
+      greetSt: (() => { const n = Math.max((greet + ',').length, (String(this.t('user.name') || '').trim() || 'kaptan').length, 6); return 'font-family: Inter, sans-serif; font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; color: #FFFFFF; white-space: nowrap; font-size: min(60px, calc((min(100vw, 560px) - 76px) / ' + (n * 0.5).toFixed(2) + '))'; })(),
       heroSt: 'position: relative; overflow: hidden; border-radius: 28px; min-height: 300px; padding: 22px 22px 0; background: linear-gradient(180deg, ' + sky[0] + ' 0%, ' + sky[1] + ' 55%, ' + sky[2] + ' 100%)',
       orbSt: 'position: absolute; left: 50%; bottom: -120px; width: 300px; height: 300px; margin-left: -150px; border-radius: 50%; background: ' + (night ? 'radial-gradient(circle at 50% 40%, #F4F1E8 0%, #D9D4C4 45%, rgba(217,212,196,0) 72%)' : 'radial-gradient(circle at 50% 45%, #FFF3C9 0%, #FFC46B 38%, rgba(255,160,80,0) 72%)') + '; opacity: ' + (night ? '0.55' : '0.95'),
       from: D0 ? D0.legs[0][1] : 'ESB', to: D0 ? D0.legs[0][2] : '···',
