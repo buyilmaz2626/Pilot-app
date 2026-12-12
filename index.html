@@ -1118,7 +1118,7 @@ class Component extends DCLogic {
       // Veri paketi (merge): sadece bordro/roster/ücret verisini ekler, ayarlarına dokunmaz
       const cur = this.state.cfg;
       const cfg = d.merge
-        ? Object.assign({}, cur, { txt: Object.assign({}, d.cfg.txt || {}, cur.txt || {}), rosters: Object.assign({}, d.cfg.rosters || {}, cur.rosters || {}) })
+        ? Object.assign({}, cur, { txt: Object.assign({}, cur.txt || {}, d.cfg.txt || {}), rosters: Object.assign({}, d.cfg.rosters || {}, cur.rosters || {}) })
         : Object.assign(this.defaults(), d.cfg, { txt: Object.assign({}, d.cfg.txt || {}) });
       this.setCfg(cfg);
       const n = Object.keys(cfg.rosters || {}).length;
@@ -1763,12 +1763,24 @@ class Component extends DCLogic {
   static LBCOLS() {
     return [['se', 'SE'], ['me', 'ME'], ['mp', 'Multi pilot'], ['tot', 'Total'], ['ldD', 'Landing gündüz', 1], ['ldN', 'Landing gece', 1], ['night', 'Night'], ['ifr', 'IFR'], ['pic', 'PIC'], ['cop', 'Co-pilot'], ['dual', 'Dual'], ['instr', 'Instructor'], ['fstd', 'FSTD']];
   }
+  lbSeed() {
+    try { const t = String(this.t('lb.seed') || '').trim(); return t ? JSON.parse(t) : null; } catch (e) { return null; }
+  }
   lbGet() {
-    const c = this.state.cfg;
-    if (c.logbook) return c.logbook.perPage === 15 ? Object.assign({}, c.logbook, { perPage: 16 }) : c.logbook;
-    let seed = null;
-    try { const s = String(this.t('lb.seed') || '').trim(); if (s) seed = JSON.parse(s); } catch (e) {}
-    return { rows: seed ? seed.rows : [], prev: seed ? seed.prev : {}, pages: [], perPage: 16, pageNo: seed && seed.pageNo ? seed.pageNo : 1 };
+    const c = this.state.cfg, seed = this.lbSeed();
+    const key = (r) => [r.date, r.depT, r.dep, r.arr, r.fstdDate, r.fstd].join('|');
+    if (c.logbook) {
+      let lb = c.logbook.perPage === 15 ? Object.assign({}, c.logbook, { perPage: 16 }) : c.logbook;
+      // Defterden aktarılan yeni sayfalar: eski kayıtla birleştir (kullanıcının eklediği satırlar korunur)
+      if (seed && (seed.v || 1) > (lb.seedV || 1)) {
+        const have = {};
+        (seed.rows || []).concat(...(seed.pages || []).map((p) => p.rows || [])).forEach((r) => { have[key(r)] = 1; });
+        const extra = (lb.rows || []).filter((r) => !have[key(r)]);
+        lb = Object.assign({}, lb, { seedV: seed.v, pages: JSON.parse(JSON.stringify(seed.pages || [])), pageNo: seed.pageNo || lb.pageNo, prev: seed.prev, rows: JSON.parse(JSON.stringify(seed.rows || [])).concat(extra) });
+      }
+      return lb;
+    }
+    return { rows: seed ? seed.rows || [] : [], prev: seed ? seed.prev || {} : {}, pages: seed ? seed.pages || [] : [], perPage: 16, pageNo: seed && seed.pageNo ? seed.pageNo : 1, seedV: seed ? seed.v || 1 : 1 };
   }
   lbPut(lb) { this.setCfg({ logbook: lb }); }
   // Satırın sütun değeri (dakika ya da adet)
@@ -1921,7 +1933,7 @@ class Component extends DCLogic {
   lbAddPrev(prev, rows) {
     const P = this.lbSum(rows || []), o = {};
     prev = prev || {};
-    Component.LBCOLS().forEach((c) => { const k = c[0]; o[k] = c[2] ? String((parseInt(prev[k], 10) || 0) + P[k]) : this.tot(this.mins(prev[k]) + P[k]); });
+    Component.LBCOLS().forEach((c) => { const k = c[0]; o[k] = !prev[k] && !P[k] ? '' : c[2] ? String((parseInt(prev[k], 10) || 0) + P[k]) : this.tot(this.mins(prev[k]) + P[k]); });
     return o;
   }
   // Kapalı sayfada değişiklik: sonraki sayfaların ve açık sayfanın devreden toplamlarını yeniden hesapla
