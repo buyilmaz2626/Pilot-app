@@ -542,6 +542,63 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
                     </sc-for>
                   </div>
                 </div>
+                <button onClick="{{lb.fd.toggle}}" aria-expanded="{{lb.fd.open}}" style="min-height: 50px; border-radius: 16px; border: 1px dashed #3B4C7A; background: none; color: #9DB3FF; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer">{{lb.fd.btn}}</button>
+                <sc-if value="{{lb.fd.open}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 12px; background: #15191E; border-radius: 18px; padding: 14px">
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                      <sc-for list="{{lb.fd.pax}}" as="f" hint-placeholder-count="2">
+                        <div style="min-width: 0">
+                          <label for="{{f.id}}" style="display: block; font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">{{f.label}}</label>
+                          <input id="{{f.id}}" inputmode="{{f.mode}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.on}}" autocomplete="off" style="{{f.st}}">
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                      <sc-for list="{{lb.fd.fuel}}" as="f" hint-placeholder-count="2">
+                        <div style="min-width: 0">
+                          <label for="{{f.id}}" style="display: block; font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">{{f.label}}</label>
+                          <input id="{{f.id}}" inputmode="{{f.mode}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.on}}" autocomplete="off" style="{{f.st}}">
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div style="font-size: 14px; font-weight: 700; color: #4ADE80; margin: -4px 2px 0">{{lb.fd.kgTxt}}</div>
+                    <div style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 10px">
+                      <sc-for list="{{lb.fd.co}}" as="f" hint-placeholder-count="1">
+                        <div style="min-width: 0">
+                          <label for="{{f.id}}" style="display: block; font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">{{f.label}}</label>
+                          <input id="{{f.id}}" inputmode="{{f.mode}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.on}}" autocomplete="off" style="{{f.st}}">
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 10px">
+                      <sc-for list="{{lb.fd.nmF}}" as="f" hint-placeholder-count="1">
+                        <div style="min-width: 0">
+                          <label for="{{f.id}}" style="display: block; font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">{{f.label}}</label>
+                          <input id="{{f.id}}" inputmode="{{f.mode}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.on}}" autocomplete="off" style="{{f.st}}">
+                        </div>
+                      </sc-for>
+                    </div>
+                    <sc-for list="{{lb.fd.sws}}" as="w" hint-placeholder-count="2">
+                      <button role="switch" aria-checked="{{w.on}}" onClick="{{w.tap}}" style="width: 100%; min-height: 56px; background: #20252D; border: none; border-radius: 14px; color: #EEF1F5; font-family: Inter, sans-serif; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 0 14px; text-align: left">
+                        <span style="flex: 1; min-width: 0"><span style="display: block; font-size: 15px; font-weight: 700">{{w.label}}</span><span style="display: block; font-size: 12px; color: #9AA4B2">{{w.sub}} · {{w.state}}</span></span>
+                        <span style="{{w.track}}"><span style="{{w.knob}}"></span></span>
+                      </button>
+                    </sc-for>
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px">
+                      <span style="font-size: 14px; font-weight: 700; color: #C9D1DB">{{lb.fd.crewCount}}</span>
+                      <button onClick="{{lb.fd.pickCrew}}" style="min-height: 40px; border-radius: 999px; border: none; padding: 0 14px; background: #7C9CFF; color: #0B1220; font-family: Inter, sans-serif; font-size: 13px; font-weight: 700; cursor: pointer">Ekran görüntüsünden oku</button>
+                    </div>
+                    <input type="file" accept="image/*" id="{{lb.fd.crewId}}" onChange="{{lb.fd.onCrew}}" aria-label="Ekip ekran görüntüsü" style="display: none">
+                    <sc-for list="{{lb.fd.crew}}" as="cr" hint-placeholder-count="2">
+                      <div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 40px; gap: 8px; align-items: center">
+                        <input id="{{cr.n.id}}" aria-label="Ad soyad" value="{{cr.n.val}}" onChange="{{cr.n.on}}" placeholder="Ad soyad" autocomplete="off" style="{{cr.n.st}}">
+                        <input id="{{cr.r.id}}" aria-label="Görev" value="{{cr.r.val}}" onChange="{{cr.r.on}}" placeholder="CP / FO / CCM" autocomplete="off" style="{{cr.r.st}}">
+                        <button onClick="{{cr.del}}" aria-label="Kişiyi çıkar" style="width: 40px; height: 40px; border-radius: 12px; border: none; background: #20252D; color: #FB923C; font-size: 18px; cursor: pointer">×</button>
+                      </div>
+                    </sc-for>
+                    <button onClick="{{lb.fd.addCrew}}" style="min-height: 44px; border-radius: 14px; border: none; background: #20252D; color: #EEF1F5; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">+ Kişi ekle</button>
+                  </div>
+                </sc-if>
                 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
                   <button onClick="{{lb.cancel}}" style="min-height: 52px; border: none; border-radius: 16px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: #20252D; color: #EEF1F5">Vazgeç</button>
                   <button onClick="{{lb.save}}" style="min-height: 52px; border: none; border-radius: 16px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: #4ADE80; color: #08150C">Kaydet</button>
@@ -606,6 +663,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
                 </div>
               </sc-if>
             </section>
+
+            <sc-if value="{{lb.hasStats}}" hint-placeholder-val="{{ false }}">
+              <section style="background: #191D23; border-radius: 24px; padding: 18px">
+                <h2 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Uçuş datası · toplamlar</h2>
+                <sc-for list="{{lb.fdStats}}" as="fs" hint-placeholder-count="10">
+                  <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #252B33; font-size: 14px">
+                    <span style="color: #9AA4B2">{{fs.k}}</span><span style="font-weight: 700; text-align: right">{{fs.v}}</span>
+                  </div>
+                </sc-for>
+              </section>
+            </sc-if>
 
 
           </div>
@@ -1564,6 +1632,7 @@ class Component extends DCLogic {
     ['date', 'type', 'reg', 'dep', 'depT', 'arr', 'arrT', 'se', 'me', 'mp', 'tot', 'picName', 'ldD', 'ldN', 'night', 'ifr', 'pic', 'cop', 'dual', 'instr', 'fstdDate', 'fstdType', 'fstd', 'rem'].forEach((k) => { row[k] = d[k] || ''; });
     if (!isSim || d.land) { row.ldD = d.land === 'D' ? '1' : ''; row.ldN = d.land === 'N' ? '1' : ''; }
     if (d.acars) row.acars = d.acars;
+    if (this.fdHas(d.fd)) { const fd = Object.assign({}, d.fd); fd.fuelKg = fd.fuelL ? String(Math.round(this.num(fd.fuelL) * (this.num(fd.dens) || 0.8))) : ''; fd.crew = (fd.crew || []).filter((x) => x.n); row.fd = fd; }
     if (d.idx >= 0 && d.idx < lb.rows.length) lb.rows[d.idx] = row; else lb.rows.push(row);
     this.setCfg({ logbook: lb, lbDraft: null });
     this.setState({ lbErr: false, lbMsg: (d.idx >= 0 ? 'Satır güncellendi: ' : 'Kaydedildi: ') + row.date + ' ' + (isSim ? 'simülatör ' + row.fstdType + ' ' + row.fstd : row.dep + '–' + row.arr + ' ' + row.tot), lbPhoto: '' });
@@ -1594,6 +1663,60 @@ class Component extends DCLogic {
     lb.prev[k] = isN ? String(parseInt(v, 10) || 0) : (String(v).trim() ? this.tot(this.mins(v)) : '');
     this.lbPut(lb);
   }
+  // ---- Uçuş datası (her uçuşa özel): yolcu, yakıt, ekip, NM, LOGON LIST, CPDLC
+  num(v) { const x = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(/\./g, '').replace(',', '.')); return isFinite(x) ? x : 0; }
+  fmtN(x, d) { return (x || 0).toLocaleString('tr-TR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  lbFd(k, v) {
+    const d = Object.assign({}, this.state.cfg.lbDraft || this.lbNew());
+    const fd = Object.assign({ dens: '0,8', crew: [] }, d.fd || {});
+    if (k === 'logon' || k === 'cpdlc') fd[k] = !fd[k];
+    else if (k === 'fuelCo') fd[k] = String(v || '').trim();
+    else if (k === 'dens') fd[k] = String(v || '').trim().replace('.', ',') || '0,8';
+    else fd[k] = String(v || '').replace(/[^\d.,]/g, '');
+    d.fd = fd;
+    this.lbSetDraft(d);
+  }
+  lbFdOpen() {
+    const d = Object.assign({}, this.state.cfg.lbDraft || this.lbNew());
+    d.fd = Object.assign({ dens: '0,8', crew: [], logon: false, cpdlc: false }, d.fd || {});
+    d.fdOpen = !d.fdOpen;
+    this.lbSetDraft(d);
+  }
+  lbCrewSet(i, k, v) {
+    const d = Object.assign({}, this.state.cfg.lbDraft);
+    const fd = Object.assign({}, d.fd || {}), crew = (fd.crew || []).slice();
+    if (k === 'del') crew.splice(i, 1);
+    else if (k === 'add') crew.push({ n: '', r: '' });
+    else crew[i] = Object.assign({}, crew[i], { [k]: String(v || '').trim().toLocaleUpperCase('tr-TR') });
+    fd.crew = crew; d.fd = fd;
+    this.lbSetDraft(d);
+  }
+  picShort(name) { const p = String(name || '').trim().split(/\s+/).filter(Boolean); return p.length > 1 ? p[0][0] + '.' + p[p.length - 1] : (p[0] || ''); }
+  async onCrewPhoto(e) {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    if (e && e.target) e.target.value = '';
+    if (!f) return;
+    let sample = null;
+    try { sample = typeof window !== 'undefined' && window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (er) {}
+    if (!sample) { this.setState({ lbErr: true, lbMsg: 'Bu sürümde ekran görüntüsü okunamıyor; ekibi elle ekle. (claude.ai’deki uygulamada çalışır.)' }); return; }
+    this.setState({ lbErr: false, lbMsg: 'Ekip listesi okunuyor…' });
+    try {
+      const r = await sample.json('This is a screenshot of an airline crew app showing the crew list of one flight ("Crew Info"). For every crew member listed, return the full name exactly as shown (uppercase) and the role badges shown next to the name, in order (e.g. CP, CS, FO, FS, SCCM, CCM). Ignore photos, staff numbers and dates. Reply with only a JSON array: [{"name":"UGUR KENEL","roles":["CP","CS"]}].', { images: [f], modelTier: 'default', cache: false });
+      const list = (Array.isArray(r) ? r : []).filter((x) => x && x.name).map((x) => ({ n: String(x.name).trim().toLocaleUpperCase('tr-TR'), r: (Array.isArray(x.roles) ? x.roles : [x.roles]).filter(Boolean).map((y) => String(y).trim().toUpperCase()).join(' / ') }));
+      if (!list.length) throw { code: 'empty' };
+      const d = Object.assign({}, this.state.cfg.lbDraft || this.lbNew());
+      d.fd = Object.assign({ dens: '0,8', logon: false, cpdlc: false }, d.fd || {}, { crew: list });
+      d.fdOpen = true;
+      const cp = list.find((x) => /^CP\b/.test(x.r));
+      if (cp && !d.picName) d.picName = this.picShort(cp.n);
+      this.lbSetDraft(d);
+      this.setState({ lbErr: false, lbMsg: 'Ekip okundu: ' + list.length + ' kişi' + (cp ? '; PIC adı ' + this.picShort(cp.n) + ' olarak önerildi.' : '.') });
+    } catch (er) {
+      const c = er && er.code;
+      this.setState({ lbErr: true, lbMsg: c === 'not_granted' ? 'Claude kullanım izni verilmedi; ekibi elle ekle.' : 'Ekip listesi okunamadı; elle ekle.' });
+    }
+  }
+  fdHas(fd) { return !!fd && !!(fd.paxA || fd.paxI || fd.fuelL || fd.fuelCo || fd.nm || fd.logon || fd.cpdlc || (fd.crew || []).length); }
   // ---- CrewLink "Schedule Summary" PDF → ay özeti (saatler UTC; TR = UTC+3)
   parseRoster(lines) {
     const MON = { january: 0, february: 1, march: 2, april: 3, may: 4, june: 5, july: 6, august: 7, september: 8, october: 9, november: 10, december: 11 };
@@ -2331,8 +2454,53 @@ class Component extends DCLogic {
       hasDraft: !!DR,
       note: DR ? 'Sarı satır kaydetmeden önceki öneri.' : ''
     };
+
+    // Uçuş datası formu ve istatistik
+    const FD = DR && DR.fd ? DR.fd : { dens: '0,8', crew: [] };
+    const fdIn = (k, label, mode, ph) => ({ id: 'fd-' + k + '-' + this.uid, label: label, val: FD[k] || '', ph: ph || '', mode: mode || 'numeric', on: (e) => this.lbFd(k, e && e.target ? e.target.value : ''), st: lbIn(false, false) });
+    const kg = FD.fuelL ? Math.round(this.num(FD.fuelL) * (this.num(FD.dens) || 0.8)) : 0;
+    const sw = (k, label, sub) => ({ label: label, sub: sub, on: FD[k] ? 'true' : 'false', tap: () => this.lbFd(k),
+      track: 'flex-shrink: 0; width: 52px; height: 32px; border-radius: 16px; position: relative; transition: background 0.15s; background: ' + (FD[k] ? '#4ADE80' : '#3A414C'),
+      knob: 'position: absolute; top: 3px; left: ' + (FD[k] ? '23px' : '3px') + '; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; transition: left 0.15s',
+      state: FD[k] ? 'Evet' : 'Hayır' });
+    const allRows = (LB.rows || []).concat(...(LB.pages || []).map((p) => p.rows || [])).filter((r) => r.fd);
+    const avg = (arr) => arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+    const paxR = allRows.filter((r) => r.fd.paxA || r.fd.paxI), fuelR = allRows.filter((r) => r.fd.fuelL), nmR = allRows.filter((r) => r.fd.nm);
+    const pct = (k) => allRows.length ? Math.round(allRows.filter((r) => r.fd[k]).length / allRows.length * 100) + '%' : '–';
+    const cos = {};
+    fuelR.forEach((r) => { const c = (r.fd.fuelCo || '').trim(); if (c) cos[c] = (cos[c] || 0) + 1; });
+    const fdStats = [
+      { k: 'Veri girilen uçuş', v: String(allRows.length) },
+      { k: 'Yolcu (toplam)', v: paxR.length ? this.fmtN(paxR.reduce((a, r) => a + this.num(r.fd.paxA), 0)) + ' + ' + this.fmtN(paxR.reduce((a, r) => a + this.num(r.fd.paxI), 0)) + ' bebek' : '–' },
+      { k: 'Yolcu (ortalama)', v: paxR.length ? this.fmtN(avg(paxR.map((r) => this.num(r.fd.paxA))), 1) : '–' },
+      { k: 'Alınan yakıt (toplam)', v: fuelR.length ? this.fmtN(fuelR.reduce((a, r) => a + this.num(r.fd.fuelKg), 0)) + ' kg' : '–' },
+      { k: 'Alınan yakıt (ortalama)', v: fuelR.length ? this.fmtN(avg(fuelR.map((r) => this.num(r.fd.fuelKg)))) + ' kg' : '–' },
+      { k: 'Uçulan mesafe (toplam)', v: nmR.length ? this.fmtN(nmR.reduce((a, r) => a + this.num(r.fd.nm), 0)) + ' NM' : '–' },
+      { k: 'Uçulan mesafe (ortalama)', v: nmR.length ? this.fmtN(avg(nmR.map((r) => this.num(r.fd.nm)))) + ' NM' : '–' },
+      { k: 'LOGON LIST temiz', v: pct('logon') },
+      { k: 'CPDLC bağlandı', v: pct('cpdlc') },
+      { k: 'Yakıt firması (en sık)', v: Object.keys(cos).length ? Object.keys(cos).sort((a, b) => cos[b] - cos[a]).slice(0, 2).map((c) => c + ' (' + cos[c] + ')').join(', ') : '–' }
+    ];
+    const fdV = {
+      open: !!(DR && DR.fdOpen), toggle: () => this.lbFdOpen(), btn: DR && DR.fdOpen ? 'Uçuş datasını gizle' : (this.fdHas(FD) ? 'Uçuş datası (girildi)' : 'Uçuş datası ekle'),
+      pax: [fdIn('paxA', 'Yolcu', 'numeric', '185'), fdIn('paxI', 'Bebek', 'numeric', '2')],
+      fuel: [fdIn('fuelL', 'Alınan yakıt (L)', 'decimal', '8000'), fdIn('dens', 'Density', 'decimal', '0,8')],
+      kgTxt: kg ? '= ' + this.fmtN(kg) + ' kg' : 'kg otomatik hesaplanır',
+      co: [fdIn('fuelCo', 'Yakıt firması', 'text', 'ör. Shell')], nmF: [fdIn('nm', 'Uçulan mesafe (NM)', 'numeric', '1240')],
+      sws: [sw('logon', 'LOGON LIST', 'Temiz miydi?'), sw('cpdlc', 'CPDLC', 'Bağlandı mı?')],
+      crew: (FD.crew || []).map((c, i) => ({
+        n: { id: 'crn-' + i + '-' + this.uid, val: c.n || '', on: (e) => this.lbCrewSet(i, 'n', e && e.target ? e.target.value : ''), st: lbIn(false, false) },
+        r: { id: 'crr-' + i + '-' + this.uid, val: c.r || '', on: (e) => this.lbCrewSet(i, 'r', e && e.target ? e.target.value : ''), st: lbIn(false, false) },
+        del: () => this.lbCrewSet(i, 'del')
+      })),
+      hasCrew: (FD.crew || []).length > 0, crewCount: (FD.crew || []).length ? 'Ekip (' + FD.crew.length + ')' : 'Ekip',
+      addCrew: () => this.lbCrewSet(0, 'add'),
+      crewId: 'crewPhoto-' + this.uid,
+      pickCrew: () => { const el = typeof document !== 'undefined' && document.getElementById('crewPhoto-' + this.uid); if (el) el.click(); },
+      onCrew: (e) => this.onCrewPhoto(e)
+    };
     const lbV = {
-      sheet: sheet,
+      sheet: sheet, fd: fdV, fdStats: fdStats, hasStats: allRows.length > 0,
       pageLabel: 'Sayfa ' + (LB.pageNo || 1) + ' · ' + used + '/' + perPage + ' satır',
       full: used >= perPage, fullTxt: used >= perPage ? 'Sayfa doldu: toplamları deftere yaz, sonra yeni sayfaya geç.' : (perPage - used) + ' satır boş',
       totals: tRows,
