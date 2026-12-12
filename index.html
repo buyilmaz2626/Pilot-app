@@ -451,6 +451,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
         </sc-if>
 
         <!-- AYARLAR -->
+        <sc-if value="{{tMain}}" hint-placeholder-val="{{ false }}">
+          <section style="background: #191D23; border-radius: 24px; padding: 28px 22px; text-align: center; color: #9AA4B2; font-size: 15px">Bu alan yakında dolacak.</section>
+        </sc-if>
+
         <sc-if value="{{tLog}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: 14px">
             <section style="background: #191D23; border-radius: 24px; padding: 14px">
@@ -874,10 +878,14 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
         </sc-if>
       </main>
 
-      <nav aria-label="Ana menü" style="position: sticky; bottom: 0; z-index: 5; margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #15191E; padding: 8px 8px max(14px, env(safe-area-inset-bottom))">
+      <nav aria-label="Ana menü" style="position: sticky; bottom: 0; z-index: 5; margin-top: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #15191E; padding: 8px 8px max(14px, env(safe-area-inset-bottom))">
+        <button onClick="{{nav.main.go}}" aria-current="{{nav.main.cur}}" style="{{nav.main.st}}">
+          <span style="{{nav.main.pill}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>
+          Main
+        </button>
         <button onClick="{{nav.ozet.go}}" aria-current="{{nav.ozet.cur}}" style="{{nav.ozet.st}}">
-          <span style="{{nav.ozet.pill}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>
-          Özet
+          <span style="{{nav.ozet.pill}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"></path><rect x="5" y="11" width="3.5" height="7" rx="1"></rect><rect x="10.25" y="6" width="3.5" height="12" rx="1"></rect><rect x="15.5" y="9" width="3.5" height="9" rx="1"></rect></svg></span>
+          Stat
         </button>
         <button onClick="{{nav.log.go}}" aria-current="{{nav.log.cur}}" style="{{nav.log.st}}">
           <span style="{{nav.log.pill}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v16H5.5A1.5 1.5 0 0 0 4 20.5zM4 20.5A1.5 1.5 0 0 0 5.5 22H19M8 7h7M8 11h7"></path></svg></span>
@@ -2602,7 +2610,8 @@ class Component extends DCLogic {
     // ---- başlık ve menü
     const tab = st.tab;
     const titles = {
-      ozet: [months[m - 1] + ' ' + yr, 'Bu ay'],
+      ozet: [months[m - 1] + ' ' + yr, 'Stat'],
+      main: ['Pilot App', 'Main'],
       kiyas: ['Aynı roster, 5 şirket', 'Kıyas'],
       maas: ['SunExpress · kesintili', 'Maaşım'],
       belge: ['Taslak · güncel · final', 'Roster'],
@@ -2616,8 +2625,8 @@ class Component extends DCLogic {
       belge: 'M7 3h7l5 5v13H7zM14 3v5h5'
     };
     const nav = {};
-    const navTab = tab === 'log' || (tab === 'ayar' && st.back === 'log') ? 'log' : 'ozet';
-    [['ozet', 'Özet'], ['log', 'Logbook']].forEach((x) => {
+    const navTab = tab === 'log' || (tab === 'ayar' && st.back === 'log') ? 'log' : tab === 'main' || (tab === 'ayar' && st.back === 'main') ? 'main' : 'ozet';
+    [['main', 'Main'], ['ozet', 'Stat'], ['log', 'Logbook']].forEach((x) => {
       const on = navTab === x[0];
       nav[x[0]] = {
         go: go(x[0]), cur: on ? 'page' : 'false',
@@ -2630,11 +2639,11 @@ class Component extends DCLogic {
       isPick: false, isApp: true, pickList: pickList,
       subtitle: titles[tab][0], title: titles[tab][1],
       gearStyle: 'flex-shrink: 0; width: 44px; height: 44px; border-radius: 22px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; ' + (tab === 'ayar' ? 'background: #EEF1F5; color: #101317' : 'background: #191D23; color: #C9D1DB'),
-      tOzet: tab === 'ozet', tKiyas: tab === 'kiyas', tMaas: tab === 'maas', tBelge: tab === 'belge', tAyar: tab === 'ayar', tLog: tab === 'log',
+      tOzet: tab === 'ozet', tKiyas: tab === 'kiyas', tMaas: tab === 'maas', tBelge: tab === 'belge', tAyar: tab === 'ayar', tLog: tab === 'log', tMain: tab === 'main',
       goKiyas: go('kiyas'), goMaas: go('maas'), goBelge: go('belge'),
-      goAyar: () => this.setState(tab === 'ayar' ? { tab: st.back || 'ozet' } : { tab: 'ayar', back: tab === 'log' ? 'log' : tab }),
+      goAyar: () => this.setState(tab === 'ayar' ? { tab: st.back || 'ozet' } : { tab: 'ayar', back: tab }),
       showBack: tab === 'kiyas' || tab === 'belge' || tab === 'ayar',
-      backLabel: tab === 'ayar' ? ({ log: 'Logbook', kiyas: 'Kıyas', belge: 'Roster' }[st.back] || 'Özet') : 'Özet',
+      backLabel: tab === 'ayar' ? ({ log: 'Logbook', main: 'Main', kiyas: 'Kıyas', belge: 'Roster' }[st.back] || 'Stat') : 'Stat',
       goBack: () => this.setState({ tab: tab === 'ayar' ? (st.back || 'ozet') : 'ozet' }),
       ozRosterSub: RS.S && RS.S.ver ? RS.S.ver.replace(' roster', '') : RS.map ? 'Aylık özet' : 'PDF yükle',
       lb: lbV,
