@@ -453,15 +453,124 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
         <!-- AYARLAR -->
         <sc-if value="{{tLog}}" hint-placeholder-val="{{ false }}">
           <div style="display: flex; flex-direction: column; gap: 14px">
-            <section style="background: #191D23; border-radius: 24px; padding: 22px">
-              <div style="width: 52px; height: 52px; border-radius: 16px; background: #2A3140; color: #9DB3FF; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H19v16H5.5A1.5 1.5 0 0 0 4 20.5zM4 20.5A1.5 1.5 0 0 0 5.5 22H19M8 7h7M8 11h7"></path></svg></div>
-              <h2 style="margin: 16px 0 6px; font-size: 22px; font-weight: 700">Logbook yakında</h2>
-              <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #9AA4B2">Uçuş kayıtların burada olacak: rosterdan gelen uçuşlar, ACARS fotoğrafından OUT · OFF · ON · IN saatleri ve toplam saatlerin.</p>
-              <div style="margin-top: 16px; min-height: 52px; background: #20252D; border-radius: 16px; display: flex; justify-content: space-between; align-items: center; padding: 0 16px; font-size: 15px">
-                <span style="color: #C9D1DB">{{lg.label}}</span>
-                <span style="font-weight: 700; color: #EEF1F5">{{lg.val}}</span>
+            <input type="file" accept="image/*" id="{{lb.photoId}}" onChange="{{lb.onPhoto}}" aria-label="ACARS fotoğrafı" style="display: none">
+
+            <sc-if value="{{lb.noDraft}}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                <button onClick="{{lb.pickPhoto}}" style="min-height: 52px; border: none; border-radius: 16px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: #7C9CFF; color: #0B1220">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>ACARS foto
+                </button>
+                <button onClick="{{lb.addManual}}" style="min-height: 52px; border: none; border-radius: 16px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: #20252D; color: #EEF1F5">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Elle ekle
+                </button>
               </div>
+            </sc-if>
+
+            <sc-if value="{{lb.hasMsg}}" hint-placeholder-val="{{ false }}">
+              <p role="status" style="{{lb.msgSt}}">{{lb.msg}}</p>
+            </sc-if>
+
+            <sc-if value="{{lb.hasDraft}}" hint-placeholder-val="{{ false }}">
+              <section style="background: #191D23; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+                <div>
+                  <h2 style="margin: 0; font-size: 18px; font-weight: 700">{{lb.edTitle}}</h2>
+                  <div style="font-size: 13px; color: #9AA4B2; margin-top: 4px; line-height: 1.45">{{lb.edSub}}</div>
+                </div>
+                <sc-if value="{{lb.hasPhoto}}" hint-placeholder-val="{{ false }}">
+                  <img src="{{lb.photo}}" alt="ACARS fotoğrafı" style="width: 100%; max-height: 260px; object-fit: contain; border-radius: 14px; background: #101317">
+                </sc-if>
+                <sc-if value="{{lb.hasAcars}}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size: 13px; color: #C9D1DB; background: #20252D; border-radius: 12px; padding: 10px 12px">{{lb.acars}}</div>
+                </sc-if>
+                <sc-if value="{{lb.hasLegs}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                    <sc-for list="{{lb.legChips}}" as="lc" hint-placeholder-count="2">
+                      <button onClick="{{lc.pick}}" style="{{lc.st}}">{{lc.label}}</button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <div>
+                  <div style="font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">Uçak tipi</div>
+                  <div role="group" aria-label="Uçak tipi" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: #101317; border-radius: 14px; padding: 4px">
+                    <sc-for list="{{lb.typeSegs}}" as="sg" hint-placeholder-count="2">
+                      <button onClick="{{sg.pick}}" aria-pressed="{{sg.on}}" style="{{sg.style}}">{{sg.label}}</button>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                  <sc-for list="{{lb.g1}}" as="f" hint-placeholder-count="6">
+                    <div style="min-width: 0">
+                      <label for="{{f.id}}" style="display: block; font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">{{f.label}}</label>
+                      <input id="{{f.id}}" inputmode="{{f.mode}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.on}}" autocomplete="off" style="{{f.st}}">
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="font-size: 13px; font-weight: 700; color: #C9D1DB; margin-top: 2px">Süreler <span style="font-weight: 400; color: #9AA4B2">· mavi olanlar öneri</span></div>
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+                  <sc-for list="{{lb.g2}}" as="f" hint-placeholder-count="9">
+                    <div style="min-width: 0">
+                      <label for="{{f.id}}" style="display: block; font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">{{f.label}}</label>
+                      <input id="{{f.id}}" inputmode="{{f.mode}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.on}}" autocomplete="off" style="{{f.st}}">
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                  <sc-for list="{{lb.g3}}" as="f" hint-placeholder-count="4">
+                    <div style="min-width: 0">
+                      <label for="{{f.id}}" style="display: block; font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">{{f.label}}</label>
+                      <input id="{{f.id}}" inputmode="{{f.mode}}" placeholder="{{f.ph}}" value="{{f.val}}" onChange="{{f.on}}" autocomplete="off" style="{{f.st}}">
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                  <button onClick="{{lb.cancel}}" style="min-height: 52px; border: none; border-radius: 16px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: #20252D; color: #EEF1F5">Vazgeç</button>
+                  <button onClick="{{lb.save}}" style="min-height: 52px; border: none; border-radius: 16px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: #4ADE80; color: #08150C">Kaydet</button>
+                </div>
+                <sc-if value="{{lb.isEdit}}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{lb.del}}" style="min-height: 44px; background: none; border: none; color: #FB923C; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer">{{lb.delLabel}}</button>
+                </sc-if>
+              </section>
+            </sc-if>
+
+            <section style="background: #191D23; border-radius: 24px; padding: 18px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 700">{{lb.pageLabel}}</h2>
+                <span style="font-size: 13px; color: #9AA4B2">{{lb.fullTxt}}</span>
+              </div>
+              <div style="display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)); gap: 0 8px; margin-top: 12px; font-size: 13px">
+                <span style="color: #6B7482; padding: 6px 0">Sütun</span><span style="color: #6B7482; text-align: right; padding: 6px 0">Page total</span><span style="color: #6B7482; text-align: right; padding: 6px 0">Previous</span><span style="color: #6B7482; text-align: right; padding: 6px 0">Total</span>
+                <sc-for list="{{lb.totals}}" as="tt" hint-placeholder-count="12">
+                  <span style="color: #C9D1DB; padding: 7px 0; border-top: 1px solid #252B33">{{tt.k}}</span>
+                  <span style="text-align: right; font-weight: 700; padding: 7px 0; border-top: 1px solid #252B33">{{tt.page}}</span>
+                  <span style="text-align: right; color: #9AA4B2; padding: 7px 0; border-top: 1px solid #252B33">{{tt.prev}}</span>
+                  <span style="text-align: right; font-weight: 700; color: #9DB3FF; padding: 7px 0; border-top: 1px solid #252B33">{{tt.total}}</span>
+                </sc-for>
+              </div>
+              <button onClick="{{lb.newPage}}" style="margin-top: 14px; width: 100%; min-height: 52px; border: none; border-radius: 16px; font-family: Inter, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; background: #20252D; color: #EEF1F5">{{lb.newPageLabel}}</button>
+              <button onClick="{{lb.prevToggle}}" aria-expanded="{{lb.prevOpen}}" style="margin-top: 6px; width: 100%; min-height: 44px; background: none; border: none; color: #9AA4B2; font-family: Inter, sans-serif; font-size: 14px; cursor: pointer">Previous page total’i düzenle {{lb.prevChev}}</button>
+              <sc-if value="{{lb.prevOpen}}" hint-placeholder-val="{{ false }}">
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 6px">
+                  <sc-for list="{{lb.prevFields}}" as="f" hint-placeholder-count="13">
+                    <div style="min-width: 0">
+                      <label for="{{f.id}}" style="display: block; font-size: 12px; color: #9AA4B2; margin: 0 0 4px 2px">{{f.label}}</label>
+                      <input id="{{f.id}}" inputmode="numeric" value="{{f.val}}" onChange="{{f.on}}" autocomplete="off" style="{{f.st}}">
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
             </section>
+
+            <sc-if value="{{lb.hasRows}}" hint-placeholder-val="{{ true }}">
+              <section style="background: #191D23; border-radius: 24px; padding: 8px">
+                <sc-for list="{{lb.rows}}" as="r" hint-placeholder-count="3">
+                  <button onClick="{{r.edit}}" style="width: 100%; background: none; border: none; border-radius: 16px; color: #EEF1F5; font-family: Inter, sans-serif; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 60px">
+                    <span style="width: 28px; height: 28px; border-radius: 14px; background: #20252D; color: #9AA4B2; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{r.n}}</span>
+                    <span style="min-width: 0; flex: 1"><span style="display: block; font-size: 15px; font-weight: 600">{{r.l1}}</span><span style="display: block; font-size: 12px; color: #9AA4B2; margin-top: 2px">{{r.l2}}</span></span>
+                    <span style="color: #6B7482; font-size: 18px">›</span>
+                  </button>
+                </sc-for>
+              </section>
+            </sc-if>
           </div>
         </sc-if>
 
@@ -805,6 +914,8 @@ class Component extends DCLogic {
       'sxs.layYi@2024': '30',
       // 2024 bordro: kaptan off-to-duty tutarı ve sektör ödemesi (€)
       
+      
+      // Logbook: kâğıt defterdeki mevcut sayfa (3 satır) ve devreden toplamlar
       
       // 2024: gece yüksek sezonda ×1,5; Pegasus ve AJet ikramiyesi 1 baz maaş (2026 ile aynı)
             
@@ -1228,6 +1339,217 @@ class Component extends DCLogic {
     if (P.sekEur != null) map['r.sekEur'] = String(P.sekEur).replace('.', ',');
     if (P.digEur != null) map['r.digEur'] = String(P.digEur).replace('.', ',');
     return Object.assign({}, B, { map: map, pay: P });
+  }
+  // ================= LOGBOOK =================
+  // Havaalanları: IATA → [ICAO, enlem, boylam] (gece hesabı ve ICAO dönüşümü için)
+  static APT() {
+    if (Component._apt) return Component._apt;
+    const raw = 'ESB LTAC 40.128 32.995|AYT LTAI 36.899 30.800|ADB LTBJ 38.292 27.157|IST LTFM 41.262 28.742|SAW LTFJ 40.898 29.309|DLM LTBS 36.713 28.793|BJV LTFE 37.250 27.664|GZP LTFG 36.299 32.300|DIY LTCC 37.894 40.201|ASR LTAU 38.770 35.495|COV LTDB 36.900 35.070|ADA LTAF 36.982 35.280|GZT LTAJ 36.947 37.479|ERZ LTCE 39.957 41.170|VAN LTCI 38.468 43.332|TZX LTCG 40.995 39.790|SZF LTFH 41.254 36.567|KYA LTAN 37.979 32.562|MLX LTAT 38.435 38.091|EDO LTFD 39.554 27.014|HTY LTDA 36.362 36.282|ERC LTCD 39.710 39.527|KSY LTCF 40.562 43.115|MQM LTCR 37.223 40.631|BAL LTCJ 37.929 41.116|EZS LTCA 38.607 39.291|NAV LTAZ 38.772 34.535|KCM LTCN 37.539 36.953|DNZ LTAY 37.786 29.701|MSR LTCK 38.747 41.661|AJI LTCO 39.654 43.026|IGD LTCT 39.977 43.876|NKT LTCV 37.364 42.058|GNY LTCS 37.446 38.896|BGG LTCU 38.861 40.593|ONQ LTAS 41.506 32.088|USQ LTBO 38.682 29.472|TEQ LTBU 41.138 27.919|CKZ LTBH 40.138 26.427|GKD LTFK 40.204 25.883|YEI LTBR 40.255 29.562|AOE LTBY 39.810 30.519|OGU LTCB 40.966 38.080|NOP LTCM 42.016 35.066|KFS LTAL 41.314 33.796|ISE LTFC 37.855 30.368|MZH LTAP 40.829 35.522|VAS LTAR 39.814 36.903|RZV LTFO 41.168 40.831|BDM LTBG 40.318 27.978|AMS EHAM 52.308 4.764|DUS EDDL 51.289 6.767|CGN EDDK 50.866 7.143|FRA EDDF 50.033 8.570|MUC EDDM 48.354 11.786|STR EDDS 48.690 9.222|HAM EDDH 53.630 9.988|HAJ EDDV 52.461 9.685|BER EDDB 52.367 13.503|NUE EDDN 49.499 11.067|LEJ EDDP 51.432 12.242|DRS EDDC 51.133 13.767|SCN EDDR 49.215 7.110|FMO EDDG 52.135 7.685|PAD EDLP 51.614 8.616|DTM EDLW 51.518 7.612|BRE EDDW 53.047 8.787|FDH EDNY 47.671 9.511|FKB EDSB 48.779 8.080|NRN EDLV 51.602 6.142|KSF EDVK 51.408 9.378|ERF EDDE 50.980 10.958|HHN EDFH 49.949 7.264|FMM EDJA 47.989 10.239|MST EHBK 50.916 5.770|EIN EHEH 51.450 5.375|RTM EHRD 51.957 4.437|GRQ EHGG 53.120 6.580|BRU EBBR 50.901 4.484|CRL EBCI 50.459 4.453|LGG EBLG 50.637 5.443|ANR EBAW 51.189 4.460|LUX ELLX 49.627 6.211|VIE LOWW 48.110 16.570|SZG LOWS 47.793 13.004|LNZ LOWL 48.233 14.188|GRZ LOWG 46.991 15.440|INN LOWI 47.260 11.344|ZRH LSZH 47.458 8.548|BSL LFSB 47.590 7.529|GVA LSGG 46.238 6.109|BRN LSZB 46.914 7.497|CPH EKCH 55.618 12.656|BLL EKBI 55.740 9.152|ARN ESSA 59.652 17.919|GOT ESGG 57.668 12.292|OSL ENGM 60.194 11.100|HEL EFHK 60.317 24.963|LHR EGLL 51.470 -0.454|LGW EGKK 51.148 -0.190|STN EGSS 51.885 0.235|MAN EGCC 53.354 -2.275|BHX EGBB 52.454 -1.748|CDG LFPG 49.010 2.548|ORY LFPO 48.723 2.380|LYS LFLL 45.726 5.081|MRS LFML 43.439 5.221|NCE LFMN 43.658 7.216|SXB LFST 48.538 7.628|WAW EPWA 52.166 20.967|PRG LKPR 50.101 14.260|BUD LHBP 47.437 19.256|BEG LYBE 44.818 20.309|KRK EPKK 50.078 19.785|DXB OMDB 25.253 55.364|HRG HEGN 27.178 33.799|SSH HESH 27.977 34.395|BEY OLBA 33.821 35.488|TLV LLBG 32.011 34.887|AMM OJAI 31.723 35.993|LCA LCLK 34.875 33.625|ECN LCEN 35.155 33.496|FCO LIRF 41.800 12.239|MXP LIMC 45.630 8.723|BGY LIME 45.674 9.704|VCE LIPZ 45.505 12.352|BCN LEBL 41.297 2.078|MAD LEMD 40.472 -3.561|PMI LEPA 39.552 2.739|ATH LGAV 37.936 23.947|SKG LGTS 40.520 22.971|KTW EPKT 50.474 19.080|SOF LBSF 42.697 23.411|OTP LROP 44.571 26.085|TBS UGTB 41.669 44.955|GYD UBBB 40.467 50.047|EBL ORER 36.238 43.963|BGW ORBI 33.263 44.235|KWI OKKK 29.227 47.969|DOH OTHH 25.273 51.608|RUH OERK 24.958 46.699|JED OEJN 21.680 39.157|MED OEMA 24.553 39.705|DMM OEDF 26.471 49.798';
+    const m = {};
+    raw.split('|').forEach((r) => { const p = r.split(' '); const v = { iata: p[0], icao: p[1], lat: +p[2], lon: +p[3] }; m[p[0]] = v; m[p[1]] = v; });
+    return (Component._apt = m);
+  }
+  apt(code) { const k = String(code || '').trim().toUpperCase(); return k ? Component.APT()[k] || null : null; }
+  icao(code) { const a = this.apt(code); return a ? a.icao : String(code || '').trim().toUpperCase(); }
+  // Güneşin yüksekliği (derece), NOAA yaklaşık formülü
+  sunAlt(lat, lon, t) {
+    const rad = Math.PI / 180, d = t / 86400000 + 2440587.5 - 2451545.0;
+    const g = (357.529 + 0.98560028 * d) * rad, q = 280.459 + 0.98564736 * d;
+    const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * rad, e = (23.439 - 0.00000036 * d) * rad;
+    const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+    const gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+    const ha = ((gmst * 15 + lon) * rad) - ra;
+    return Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(ha)) / rad;
+  }
+  // Gece süresi (dk): sivil alacakaranlık (güneş −6° altı), kalkış→varış arası düz çizgide dakika dakika
+  nightMin(dep, arr, t0, t1) {
+    const A = this.apt(dep), B = this.apt(arr);
+    if (!(t1 > t0) || (!A && !B)) return null;
+    const a = A || B, b = B || A, n = Math.round((t1 - t0) / 60000);
+    let k = 0;
+    for (let i = 0; i < n; i++) {
+      const f = (i + 0.5) / n;
+      if (this.sunAlt(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f, t0 + (i + 0.5) * 60000) < -6) k++;
+    }
+    return k;
+  }
+  mins(s) {
+    const t = String(s == null ? '' : s).trim();
+    if (!t) return 0;
+    let m = /^(\d{1,4}):(\d{1,2})$/.exec(t);
+    if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    m = /^(\d{1,2})(\d{2})$/.exec(t.replace(/[^\d]/g, ''));
+    return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 0;
+  }
+  dur(min) { if (!(min > 0)) return ''; return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(Math.round(min % 60)).padStart(2, '0'); }
+  tot(min) { const v = Math.round(min || 0); return Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0'); }
+  clock(s) {
+    let t = String(s || '').replace(/\D/g, '');
+    if (t.length === 3) t = '0' + t;
+    if (t.length !== 4) return String(s || '').trim();
+    const h = parseInt(t.slice(0, 2), 10), mi = parseInt(t.slice(2), 10);
+    return h < 24 && mi < 60 ? t.slice(0, 2) + ':' + t.slice(2) : String(s || '').trim();
+  }
+  dateMs(ds) { const m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(ds || '').trim()); return m ? Date.UTC(+m[3], +m[2] - 1, +m[1]) : null; }
+  today() { const d = new Date(), p = (x) => String(x).padStart(2, '0'); return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear(); }
+  static LBCOLS() {
+    return [['se', 'SE'], ['me', 'ME'], ['mp', 'Multi pilot'], ['tot', 'Total'], ['ldD', 'Landing gündüz', 1], ['ldN', 'Landing gece', 1], ['night', 'Night'], ['ifr', 'IFR'], ['pic', 'PIC'], ['cop', 'Co-pilot'], ['dual', 'Dual'], ['instr', 'Instructor'], ['fstd', 'FSTD']];
+  }
+  lbGet() {
+    const c = this.state.cfg;
+    if (c.logbook) return c.logbook;
+    let seed = null;
+    try { const s = String(this.t('lb.seed') || '').trim(); if (s) seed = JSON.parse(s); } catch (e) {}
+    return { rows: seed ? seed.rows : [], prev: seed ? seed.prev : {}, pages: [], perPage: seed && seed.perPage ? seed.perPage : 15, pageNo: seed && seed.pageNo ? seed.pageNo : 1 };
+  }
+  lbPut(lb) { this.setCfg({ logbook: lb }); }
+  // Satırın sütun değeri (dakika ya da adet)
+  lbVal(r, k) { return k === 'ldD' || k === 'ldN' ? parseInt(r[k], 10) || 0 : this.mins(r[k]); }
+  lbSum(rows) {
+    const o = {};
+    Component.LBCOLS().forEach((c) => { o[c[0]] = rows.reduce((s, r) => s + this.lbVal(r, c[0]), 0); });
+    return o;
+  }
+  // Rosterdaki uçuşlar: [no, from, to, depMs, arrMs, ftMin, dh, rol]
+  rosterLegsOn(ds) {
+    const d0 = this.dateMs(ds);
+    if (d0 == null) return [];
+    const dt = new Date(d0), ym = dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0');
+    const S = ((this.state.cfg.rosters || {})[ym]) || this.summaries()[ym] || {};
+    return (S.list || []).filter((l) => l[3] >= d0 && l[3] < d0 + 86400000);
+  }
+  // Öneriyi yeniden hesapla: kullanıcının elle değiştirdiği alanlara dokunmaz
+  lbRecalc(d) {
+    const man = d.man || {};
+    const set = (k, v) => { if (!man[k]) d[k] = v; };
+    const d0 = this.dateMs(d.date), a = this.mins(d.depT), b = this.mins(d.arrT);
+    if (d0 != null && d.depT && d.arrT) {
+      let t0 = d0 + a * 60000, t1 = d0 + b * 60000;
+      if (t1 <= t0) t1 += 86400000;
+      const blk = Math.round((t1 - t0) / 60000);
+      set('mp', this.dur(blk)); set('tot', this.dur(blk)); set('ifr', this.dur(blk)); set('cop', this.dur(blk));
+      const nm = this.nightMin(d.dep, d.arr, t0, t1);
+      if (nm != null) set('night', nm > 0 ? this.dur(nm) : '');
+    }
+    return d;
+  }
+  lbFromLeg(d, l) {
+    const p = (ms) => { const x = new Date(ms); return String(x.getUTCHours()).padStart(2, '0') + ':' + String(x.getUTCMinutes()).padStart(2, '0'); };
+    const man = d.man || {};
+    if (!man.dep) d.dep = this.icao(l[1]);
+    if (!man.arr) d.arr = this.icao(l[2]);
+    if (!man.depT && !d.acars) d.depT = p(l[3]);
+    if (!man.arrT && !d.acars) d.arrT = p(l[4]);
+    d.leg = l[0] + ' ' + l[1] + '–' + l[2];
+    return this.lbRecalc(d);
+  }
+  lbAutoLeg(d) {
+    const legs = this.rosterLegsOn(d.date).filter((l) => !l[6]);
+    if (!legs.length) { d.leg = ''; return this.lbRecalc(d); }
+    let best = legs[0];
+    if (d.depT) {
+      const d0 = this.dateMs(d.date), t = d0 + this.mins(d.depT) * 60000;
+      best = legs.slice().sort((x, y) => Math.abs(x[3] - t) - Math.abs(y[3] - t))[0];
+      if (Math.abs(best[3] - t) > 3 * 3600000) { d.leg = ''; return this.lbRecalc(d); }
+    }
+    return this.lbFromLeg(d, best);
+  }
+  lbNew(extra) {
+    const d = Object.assign({ date: this.today(), type: '', reg: '', dep: '', depT: '', arr: '', arrT: '', se: '', me: '', mp: '', tot: '', picName: '', ldD: '', ldN: '', night: '', ifr: '', pic: '', cop: '', dual: '', instr: '', fstd: '', rem: '', man: {}, idx: -1 }, extra || {});
+    return d.idx >= 0 ? d : this.lbAutoLeg(d);
+  }
+  lbSetDraft(d) { this.setCfg({ lbDraft: d }); }
+  async onAcarsPhoto(e) {
+    const f = e && e.target && e.target.files && e.target.files[0];
+    if (e && e.target) e.target.value = '';
+    if (!f) return;
+    let url = '';
+    try { url = URL.createObjectURL(f); } catch (er) {}
+    this.setState({ lbPhoto: url, lbMsg: 'Fotoğraf okunuyor…', lbErr: false });
+    let sample = null;
+    try { sample = typeof window !== 'undefined' && window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (er) {}
+    const base = this.lbNew();
+    if (!sample) {
+      this.lbSetDraft(base);
+      this.setState({ lbErr: true, lbMsg: 'Bu sürümde fotoğraf okunamıyor; saatleri fotoğrafa bakarak gir. (Fotoğraf okuma claude.ai’deki uygulamada çalışır.)' });
+      return;
+    }
+    try {
+      const r = await sample.json('This photo shows a Boeing 737 FMC/CDU page titled "ACARS FLIGHT TIMES". The display font writes zero with a slash (Ø = 0). Read OUT TIME, OFF TIME, ON TIME, IN TIME, BLOCK and FLIGHT exactly as shown (4 digits HHMM, UTC). Also, if an airport identifier is visible on the navigation display above (a 3-letter IATA/VOR ident like ESB or AYT, or a 4-letter ICAO), give the one the aircraft is at or closest to as near_airport, else null. Reply with only JSON: {"out":"HHMM","off":"HHMM","on":"HHMM","in":"HHMM","block":"HHMM","flight":"HHMM","near_airport":null}. Use null for anything you cannot read with confidence.', { images: [f], modelTier: 'default', cache: false });
+      const ok = (x) => /^\d{4}$/.test(String(x || '').replace(/\D/g, '')) ? this.clock(String(x).replace(/\D/g, '')) : '';
+      const A = { out: ok(r && r.out), off: ok(r && r.off), on: ok(r && r.on), in: ok(r && r.in), block: ok(r && r.block), flight: ok(r && r.flight) };
+      const d = Object.assign(base, { depT: A.out, arrT: A.in, acars: A });
+      this.lbAutoLeg(d);
+      const near = r && r.near_airport ? this.icao(r.near_airport) : '';
+      if (!d.arr && near) { d.arr = near; d.arrHint = true; this.lbRecalc(d); }
+      const chk = A.block && A.out && A.in ? ((this.mins(A.in) - this.mins(A.out) + 1440) % 1440 === this.mins(A.block)) : true;
+      this.lbSetDraft(d);
+      this.setState({ lbErr: !chk || !A.out || !A.in, lbMsg: (A.out && A.in ? 'ACARS okundu: OUT ' + A.out + ' · OFF ' + (A.off || '–') + ' · ON ' + (A.on || '–') + ' · IN ' + A.in + ' · BLOCK ' + (A.block || '–') : 'Bazı saatler okunamadı; boş kalanları fotoğrafa bakarak gir.') + (chk ? '' : ' · Dikkat: BLOCK, OUT–IN farkıyla tutmuyor, saatleri kontrol et.') });
+    } catch (er) {
+      this.lbSetDraft(base);
+      const c = er && er.code;
+      this.setState({ lbErr: true, lbMsg: c === 'not_granted' ? 'Claude kullanım izni verilmedi; saatleri elle gir.' : c === 'rate_limited' ? 'Şu an çok fazla istek var; biraz sonra tekrar dene ya da elle gir.' : 'Fotoğraf okunamadı; saatleri elle gir.' });
+    }
+  }
+  lbField(k, v) {
+    const d = Object.assign({}, this.state.cfg.lbDraft || this.lbNew());
+    d.man = Object.assign({}, d.man || {});
+    const timeK = { depT: 1, arrT: 1 }, durK = { se: 1, me: 1, mp: 1, tot: 1, night: 1, ifr: 1, pic: 1, cop: 1, dual: 1, instr: 1, fstd: 1 };
+    let val = String(v == null ? '' : v).trim();
+    if (timeK[k]) val = this.clock(val);
+    else if (durK[k]) val = val ? this.dur(this.mins(val)) : '';
+    else if (k === 'dep' || k === 'arr') val = this.icao(val);
+    else if (k === 'reg') val = val.toUpperCase();
+    else if (k === 'picName') val = val.toLocaleUpperCase('tr-TR');
+    d[k] = val;
+    if (k === 'arr') d.arrHint = false;
+    if (durK[k] || k === 'dep' || k === 'arr' || k === 'depT' || k === 'arrT') d.man[k] = true;
+    if (k === 'date') { d.man = {}; this.lbAutoLeg(d); }
+    else if (timeK[k] || k === 'dep' || k === 'arr') this.lbRecalc(d);
+    this.lbSetDraft(d);
+  }
+  lbSaveDraft() {
+    const d = this.state.cfg.lbDraft;
+    if (!d) return;
+    const miss = [];
+    if (!this.dateMs(d.date)) miss.push('tarih');
+    if (!d.type) miss.push('tip');
+    if (!d.dep || !d.arr) miss.push('kalkış/varış');
+    if (!d.depT || !d.arrT) miss.push('saatler');
+    if (miss.length) { this.setState({ lbErr: true, lbMsg: 'Kaydetmeden önce doldur: ' + miss.join(', ') + '.' }); return; }
+    const lb = JSON.parse(JSON.stringify(this.lbGet()));
+    const row = {};
+    ['date', 'type', 'reg', 'dep', 'depT', 'arr', 'arrT', 'se', 'me', 'mp', 'tot', 'picName', 'ldD', 'ldN', 'night', 'ifr', 'pic', 'cop', 'dual', 'instr', 'fstd', 'rem'].forEach((k) => { row[k] = d[k] || ''; });
+    if (d.acars) row.acars = d.acars;
+    if (d.idx >= 0 && d.idx < lb.rows.length) lb.rows[d.idx] = row; else lb.rows.push(row);
+    this.setCfg({ logbook: lb, lbDraft: null });
+    this.setState({ lbErr: false, lbMsg: (d.idx >= 0 ? 'Satır güncellendi: ' : 'Kaydedildi: ') + row.date + ' ' + row.dep + '–' + row.arr + ' ' + row.tot, lbPhoto: '' });
+  }
+  lbDelete() {
+    const d = this.state.cfg.lbDraft;
+    if (!d || !(d.idx >= 0)) return;
+    if (!this.state.lbDelAsk) { this.setState({ lbDelAsk: true }); return; }
+    const lb = JSON.parse(JSON.stringify(this.lbGet()));
+    lb.rows.splice(d.idx, 1);
+    this.setCfg({ logbook: lb, lbDraft: null });
+    this.setState({ lbDelAsk: false, lbErr: false, lbMsg: 'Satır silindi.' });
+  }
+  lbNewPage() {
+    if (!this.state.lbPageAsk) { this.setState({ lbPageAsk: true }); return; }
+    const lb = JSON.parse(JSON.stringify(this.lbGet()));
+    const P = this.lbSum(lb.rows), prev = lb.prev || {}, nxt = {};
+    Component.LBCOLS().forEach((c) => { const k = c[0]; nxt[k] = c[2] ? String((parseInt(prev[k], 10) || 0) + P[k]) : this.tot(this.mins(prev[k]) + P[k]); });
+    lb.pages = (lb.pages || []).concat([{ no: lb.pageNo || 1, rows: lb.rows, prev: prev }]);
+    lb.prev = nxt; lb.rows = []; lb.pageNo = (lb.pageNo || 1) + 1;
+    this.setCfg({ logbook: lb });
+    this.setState({ lbPageAsk: false, lbErr: false, lbMsg: 'Sayfa ' + (lb.pageNo - 1) + ' kapandı. Devreden toplamlar yeni sayfaya taşındı.' });
+  }
+  lbPrevSet(k, v) {
+    const lb = JSON.parse(JSON.stringify(this.lbGet()));
+    lb.prev = Object.assign({}, lb.prev || {});
+    const isN = Component.LBCOLS().find((c) => c[0] === k)[2];
+    lb.prev[k] = isN ? String(parseInt(v, 10) || 0) : (String(v).trim() ? this.tot(this.mins(v)) : '');
+    this.lbPut(lb);
   }
   // ---- CrewLink "Schedule Summary" PDF → ay özeti (saatler UTC; TR = UTC+3)
   parseRoster(lines) {
@@ -1905,6 +2227,67 @@ class Component extends DCLogic {
       ]
     };
 
+    // ---- LOGBOOK
+    const LB = this.lbGet(), DR = cfg.lbDraft || null;
+    const lbIn = (on, auto) => 'width: 100%; min-height: 46px; box-sizing: border-box; background: #101317; border: 1px solid ' + (auto ? '#3B4C7A' : '#2A3038') + '; border-radius: 12px; color: ' + (auto ? '#9DB3FF' : '#EEF1F5') + '; font-family: Inter, sans-serif; font-size: 16px; padding: 0 12px';
+    const lbF = (k, label, mode, ph) => ({
+      id: 'lb-' + k + '-' + this.uid, label: label, val: DR ? (DR[k] || '') : '', ph: ph || '', mode: mode || 'text',
+      on: (e) => this.lbField(k, e && e.target ? e.target.value : ''),
+      st: lbIn(false, DR && DR[k] && !(DR.man || {})[k] && ['dep', 'arr', 'depT', 'arrT', 'mp', 'tot', 'night', 'ifr', 'cop'].indexOf(k) >= 0)
+    });
+    const regs = [], pics = [];
+    (LB.rows || []).concat(...(LB.pages || []).map((p) => p.rows || [])).forEach((r) => {
+      if (r.reg && regs.indexOf(r.reg) < 0) regs.push(r.reg);
+      if (r.picName && pics.indexOf(r.picName) < 0) pics.push(r.picName);
+    });
+    const P = this.lbSum(LB.rows || []), PV = LB.prev || {};
+    const tRows = [['mp', 'Multi pilot'], ['tot', 'Total'], ['night', 'Night'], ['ifr', 'IFR'], ['cop', 'Co-pilot'], ['pic', 'PIC'], ['dual', 'Dual'], ['se', 'SE'], ['me', 'ME'], ['ldD', 'Landing gündüz', 1], ['ldN', 'Landing gece', 1], ['fstd', 'FSTD']].map((c) => {
+      const isN = !!c[2], pv = isN ? (parseInt(PV[c[0]], 10) || 0) : this.mins(PV[c[0]]);
+      const f = (x) => isN ? String(x) : this.tot(x);
+      return { k: c[1], page: P[c[0]] ? f(P[c[0]]) : '–', prev: PV[c[0]] ? f(pv) : '–', total: f(pv + P[c[0]]) };
+    });
+    const perPage = LB.perPage || 15, used = (LB.rows || []).length;
+    const legs = DR ? this.rosterLegsOn(DR.date).filter((l) => !l[6]) : [];
+    const hh = (ms) => { const x = new Date(ms); return String(x.getUTCHours()).padStart(2, '0') + ':' + String(x.getUTCMinutes()).padStart(2, '0'); };
+    const lbV = {
+      pageLabel: 'Sayfa ' + (LB.pageNo || 1) + ' · ' + used + '/' + perPage + ' satır',
+      full: used >= perPage, fullTxt: used >= perPage ? 'Sayfa doldu: toplamları deftere yaz, sonra yeni sayfaya geç.' : (perPage - used) + ' satır boş',
+      totals: tRows,
+      rows: (LB.rows || []).map((r, i) => ({
+        n: String(i + 1), l1: r.date.slice(0, 5) + ' · ' + r.dep + ' ' + r.depT + ' → ' + r.arr + ' ' + r.arrT,
+        l2: [r.type, r.reg, r.picName].filter(Boolean).join(' · ') + (r.type || r.reg || r.picName ? ' · ' : '') + 'Total ' + (r.tot || '–') + (r.night ? ' · Night ' + r.night : ''),
+        edit: () => { this.setState({ lbDelAsk: false, lbMsg: '' }); this.lbSetDraft(Object.assign({ man: { dep: 1, arr: 1, depT: 1, arrT: 1, mp: 1, tot: 1, night: 1, ifr: 1, cop: 1 } }, JSON.parse(JSON.stringify(r)), { idx: i })); }
+      })),
+      hasRows: used > 0,
+      photoId: 'lbPhoto-' + this.uid,
+      pickPhoto: () => { const el = typeof document !== 'undefined' && document.getElementById('lbPhoto-' + this.uid); if (el) el.click(); },
+      onPhoto: (e) => this.onAcarsPhoto(e),
+      addManual: () => { this.setState({ lbMsg: '', lbPhoto: '', lbDelAsk: false }); this.lbSetDraft(this.lbNew()); },
+      hasMsg: !!st.lbMsg, msg: st.lbMsg || '',
+      msgSt: 'margin: 0; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; background: #20252D; color: ' + (st.lbErr ? '#FB923C' : '#4ADE80'),
+      hasDraft: !!DR, noDraft: !DR,
+      edTitle: DR && DR.idx >= 0 ? 'Satırı düzenle' : 'Öneri · kontrol et, sonra kaydet',
+      edSub: DR ? (DR.leg ? 'Rosterdan: ' + DR.leg : (legs.length ? 'Rosterda bu gün ' + legs.length + ' uçuş var, aşağıdan seç' : 'Bu tarihte rosterda uçuş yok; kalkış ve varışı yaz')) + (DR.arrHint ? ' · Varış ND’den okundu' : '') : '',
+      hasPhoto: !!(DR && st.lbPhoto), photo: st.lbPhoto || '',
+      acars: DR && DR.acars ? 'ACARS · OUT ' + (DR.acars.out || '–') + ' · OFF ' + (DR.acars.off || '–') + ' · ON ' + (DR.acars.on || '–') + ' · IN ' + (DR.acars.in || '–') + ' · FLT ' + (DR.acars.flight || '–') : '',
+      hasAcars: !!(DR && DR.acars),
+      legChips: legs.map((l) => ({ label: l[0] + ' ' + l[1] + '–' + l[2] + ' ' + hh(l[3]), pick: () => { const d = Object.assign({}, DR, { man: Object.assign({}, DR.man || {}, { dep: 0, arr: 0 }) }); this.lbSetDraft(this.lbFromLeg(d, l)); },
+        st: 'min-height: 40px; border-radius: 999px; padding: 0 14px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; border: none; ' + (DR && DR.leg && DR.leg.indexOf(l[0] + ' ') === 0 ? 'background: #EEF1F5; color: #101317' : 'background: #20252D; color: #C9D1DB') })),
+      hasLegs: legs.length > 0,
+      typeSegs: ['B38M', 'B738'].map((tp) => ({ label: tp, on: DR && DR.type === tp ? 'true' : 'false', pick: () => this.lbField('type', tp), style: segSt(!!(DR && DR.type === tp)) })),
+      g1: [lbF('date', 'Tarih', 'numeric', 'GG.AA.YYYY'), lbF('reg', 'Tescil', 'text', 'TC-…'), lbF('dep', 'Kalkış', 'text', 'ICAO'), lbF('depT', 'Kalkış saati (UTC)', 'numeric', 'SSDD'), lbF('arr', 'Varış', 'text', 'ICAO'), lbF('arrT', 'Varış saati (UTC)', 'numeric', 'SSDD')],
+      g2: [lbF('mp', 'Multi pilot', 'numeric'), lbF('tot', 'Total', 'numeric'), lbF('night', 'Night', 'numeric'), lbF('ifr', 'IFR', 'numeric'), lbF('cop', 'Co-pilot', 'numeric'), lbF('pic', 'PIC', 'numeric'), lbF('dual', 'Dual', 'numeric'), lbF('se', 'SE', 'numeric'), lbF('me', 'ME', 'numeric')],
+      g3: [lbF('picName', 'PIC adı', 'text'), lbF('ldD', 'Landing gündüz', 'numeric'), lbF('ldN', 'Landing gece', 'numeric'), lbF('rem', 'Remarks', 'text')],
+      regList: regs.map((x) => ({ v: x })), picList: pics.map((x) => ({ v: x })),
+      regListId: 'lbRegs-' + this.uid, picListId: 'lbPics-' + this.uid,
+      save: () => this.lbSaveDraft(),
+      cancel: () => { this.setCfg({ lbDraft: null }); this.setState({ lbMsg: '', lbPhoto: '', lbDelAsk: false }); },
+      isEdit: !!(DR && DR.idx >= 0), del: () => this.lbDelete(), delLabel: st.lbDelAsk ? 'Emin misin? Silmek için tekrar dokun' : 'Satırı sil',
+      newPage: () => this.lbNewPage(), newPageLabel: st.lbPageAsk ? 'Emin misin? Sayfayı kapatmak için tekrar dokun' : 'Yeni sayfaya geç',
+      prevOpen: !!st.lbPrevOpen, prevToggle: () => this.setState({ lbPrevOpen: !st.lbPrevOpen }), prevChev: st.lbPrevOpen ? '⌃' : '⌄',
+      prevFields: Component.LBCOLS().map((c) => ({ id: 'lbp-' + c[0] + '-' + this.uid, label: c[1], val: PV[c[0]] || '', on: (e) => this.lbPrevSet(c[0], e && e.target ? e.target.value : ''), st: lbIn(false, false) }))
+    };
+
     // ---- başlık ve menü
     const tab = st.tab;
     const titles = {
@@ -1943,6 +2326,7 @@ class Component extends DCLogic {
       backLabel: tab === 'ayar' ? ({ log: 'Logbook', kiyas: 'Kıyas', belge: 'Roster' }[st.back] || 'Özet') : 'Özet',
       goBack: () => this.setState({ tab: tab === 'ayar' ? (st.back || 'ozet') : 'ozet' }),
       ozRosterSub: RS.S && RS.S.ver ? RS.S.ver.replace(' roster', '') : RS.map ? 'Aylık özet' : 'PDF yükle',
+      lb: lbV,
       lg: (() => { const L = (RS.S && RS.S.list) || []; return { label: months[m - 1] + ' uçuşları', val: L.length ? L.filter((x) => !x[6]).length + ' leg' + (L.some((x) => x[6]) ? ' · ' + L.filter((x) => x[6]).length + ' DH' : '') : 'PDF bekleniyor' }; })(),
       goRoster: () => this.setState({ tab: 'ayar', sec: 'roster' }),
       nav: nav, monthName: months[m - 1],
