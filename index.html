@@ -510,7 +510,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
                       </div>
                     </sc-if>
                     <sc-if value="{{cd.hasWx}}" hint-placeholder-val="{{ false }}">
-                      <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px">
+                      <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 8px; position: relative">
+                        <button onClick="{{mn.refreshWx}}" aria-label="Hava durumunu yenile" style="position: absolute; top: 8px; right: 8px; z-index: 1; width: 36px; height: 36px; border-radius: 18px; border: none; background: #2B3852; color: #C9D1DB; cursor: pointer; display: flex; align-items: center; justify-content: center">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L4 8"></path><path d="M4 3v5h5"></path><path d="M4 13a8 8 0 0 0 14.5 4.5L20 16"></path><path d="M20 21v-5h-5"></path></svg>
+                        </button>
                         <sc-for list="{{cd.wx}}" as="w" hint-placeholder-count="2">
                           <div style="background: #222C40; border-radius: 14px; padding: 12px 14px">
                             <div style="display: flex; align-items: center; gap: 10px">
@@ -531,7 +534,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
                   </article>
                 </sc-for>
               </div>
-              <button onClick="{{mn.refreshWx}}" style="align-self: center; min-height: 40px; padding: 0 16px; border-radius: 999px; border: none; background: #20252D; color: #9AA4B2; font-family: Inter, sans-serif; font-size: 13px; cursor: pointer">Hava durumunu yenile</button>
             </sc-if>
           </div>
         </sc-if>
@@ -779,6 +781,21 @@ button:focus-visible,input:focus-visible{outline:2px solid #4FD1E8;outline-offse
                 </sc-for>
               </section>
             </sc-if>
+
+            <section aria-label="Saat hesap makinesi" style="background: #000000; border-radius: 24px; padding: 18px 14px 14px">
+              <div style="text-align: center; font-size: 16px; font-weight: 600; color: #FFFFFF">Saat &amp; dakika hesap makinesi</div>
+              <div style="min-height: 22px; margin-top: 18px; text-align: right; padding-right: 6px; font-size: 16px; color: #8A8A8A">{{calc.expr}}</div>
+              <div role="status" style="{{calc.dispSt}}; padding: 6px 0 22px">{{calc.disp}}</div>
+              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+                <sc-for list="{{calc.keys}}" as="ky" hint-placeholder-count="17">
+                  <button onClick="{{ky.tap}}" aria-label="{{ky.aria}}" style="{{ky.st}}">
+                    <sc-if value="{{ky.isClear}}" hint-placeholder-val="{{ false }}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21h13"></path><path d="M14.5 3.5l6 6-10 10H7l-3.5-3.5a1.5 1.5 0 0 1 0-2.1z"></path><path d="M9.5 8.5l6 6"></path></svg></sc-if>
+                    <sc-if value="{{ky.isBack}}" hint-placeholder-val="{{ false }}"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"></path></svg></sc-if>
+                    <sc-if value="{{ky.isText}}" hint-placeholder-val="{{ true }}">{{ky.lbl}}</sc-if>
+                  </button>
+                </sc-for>
+              </div>
+            </section>
 
 
           </div>
@@ -1615,6 +1632,36 @@ class Component extends DCLogic {
       sub: 'Rüzgâr ' + dir + '°/' + Math.round(c.wind_speed_10m) + ' kt' + (c.wind_gusts_10m > c.wind_speed_10m + 9 ? ' G' + Math.round(c.wind_gusts_10m) : '') + (vis ? ' · Görüş ' + vis : '') + (c.pressure_msl ? ' · QNH ' + Math.round(c.pressure_msl) : ''),
       metar: w.metar || ''
     };
+  }
+  // ---- Saat:dakika hesap makinesi
+  calcKey(k) {
+    const c = Object.assign({ acc: null, op: null, entry: '', done: false }, this.state.calc || {});
+    const numMode = (c.op === '×' || c.op === '÷') && c.acc != null;
+    const val = (e, nm) => nm ? parseInt(e || '0', 10) : (e.length > 2 ? parseInt(e.slice(0, -2), 10) * 60 : 0) + parseInt(e.slice(-2) || '0', 10);
+    const apply = (a, op, b) => op === '+' ? a + b : op === '−' ? a - b : op === '×' ? Math.round(a * b) : op === '÷' ? (b ? Math.round(a / b) : NaN) : b;
+    if (/^\d$/.test(k)) {
+      if (c.done) { c.acc = null; c.op = null; c.entry = ''; c.done = false; }
+      if (c.entry.length < 8 && !(c.entry === '' && k === '0' && false)) c.entry += k;
+    } else if (k === 'back') {
+      if (c.done) { c.done = false; } else c.entry = c.entry.slice(0, -1);
+    } else if (k === 'clear') {
+      c.acc = null; c.op = null; c.entry = ''; c.done = false;
+    } else if (k === '=') {
+      if (c.op && c.acc != null && c.entry !== '') { c.acc = apply(c.acc, c.op, val(c.entry, numMode)); c.op = null; c.entry = ''; c.done = true; }
+      else if (c.entry !== '' && c.acc == null) { c.acc = val(c.entry, false); c.entry = ''; c.done = true; }
+    } else {
+      if (c.entry !== '') { c.acc = c.acc == null || c.done ? val(c.entry, false) : apply(c.acc, c.op, val(c.entry, numMode)); c.entry = ''; }
+      if (c.acc != null) { c.op = k; c.done = false; }
+    }
+    this.setState({ calc: c });
+  }
+  calcView() {
+    const c = Object.assign({ acc: null, op: null, entry: '', done: false }, this.state.calc || {});
+    const numMode = (c.op === '×' || c.op === '÷') && c.acc != null;
+    const fmt = (m) => { if (!isFinite(m)) return 'Hata'; const neg = m < 0, a = Math.abs(Math.round(m)), h = Math.floor(a / 60); return h > 999999 ? 'Taşma' : (neg ? '−' : '') + h + ':' + String(a % 60).padStart(2, '0'); };
+    const raw = (e) => numMode ? (e || '0') : (e.length > 2 ? String(parseInt(e.slice(0, -2), 10)) : '0') + ':' + e.slice(-2).padStart(2, '0');
+    const disp = c.entry !== '' ? raw(c.entry) : c.acc != null ? fmt(c.acc) : '0:00';
+    return { disp: disp, expr: c.acc != null && c.op ? fmt(c.acc) + ' ' + c.op : c.done ? '=' : '', dispSt: 'font-family: Inter, sans-serif; font-weight: 300; color: #FFFFFF; text-align: center; white-space: nowrap; letter-spacing: -0.01em; font-size: ' + (disp.length > 9 ? 44 : disp.length > 7 ? 54 : 64) + 'px' };
   }
   // ================= LOGBOOK =================
   // Havaalanları: IATA → [ICAO, enlem, boylam] (gece hesabı ve ICAO dönüşümü için)
@@ -2837,6 +2884,8 @@ class Component extends DCLogic {
       goBack: () => this.setState({ tab: tab === 'ayar' ? (st.back || 'ozet') : 'ozet' }),
       ozRosterSub: RS.S && RS.S.ver ? RS.S.ver.replace(' roster', '') : RS.map ? 'Aylık özet' : 'PDF yükle',
       lb: lbV, mn: mainV,
+      calc: (() => { const v = this.calcView(); const K = (k, lbl, kind, span) => ({ k: k, lbl: lbl, tap: () => this.calcKey(k), aria: { clear: 'Temizle', back: 'Sil', '÷': 'Böl', '×': 'Çarp', '−': 'Çıkar', '+': 'Topla', '=': 'Eşittir' }[k] || lbl, st: 'grid-column: span ' + (span || 1) + '; height: 72px; border: none; border-radius: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 36px; font-weight: 400; background: ' + (kind === 'op' ? '#F2A93B' : '#ABABAB') });
+        return Object.assign(v, { keys: [K('clear', '', 'op', 2), K('back', '', 'op'), K('÷', '÷', 'op'), K('7', '7'), K('8', '8'), K('9', '9'), K('×', '×', 'op'), K('4', '4'), K('5', '5'), K('6', '6'), K('−', '−', 'op'), K('1', '1'), K('2', '2'), K('3', '3'), K('+', '+', 'op'), K('0', '0', 'num', 2), K('=', '=', 'op', 2)].map((x) => Object.assign(x, { isClear: x.k === 'clear', isBack: x.k === 'back', isText: x.k !== 'clear' && x.k !== 'back' })) }); })(),
       lg: (() => { const L = (RS.S && RS.S.list) || []; return { label: months[m - 1] + ' uçuşları', val: L.length ? L.filter((x) => !x[6]).length + ' leg' + (L.some((x) => x[6]) ? ' · ' + L.filter((x) => x[6]).length + ' DH' : '') : 'PDF bekleniyor' }; })(),
       goRoster: () => this.setState({ tab: 'ayar', sec: 'roster' }),
       nav: nav, monthName: months[m - 1],
